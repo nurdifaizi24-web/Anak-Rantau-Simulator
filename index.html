@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Anak Rantau" />
-<title>Anak Rantau Simulator — Prototipe Tahap 1 (Landscape)</title>
+<title>Anak Rantau Simulator — Prototipe Tahap 2 (Landscape)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   html, body {
@@ -35,6 +35,15 @@
     0%, 100% { transform: rotate(0deg); }
     50% { transform: rotate(-90deg); }
   }
+
+  /* Map Transition Fade Overlay */
+  #mapTransitionOverlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: #020617; color: #fbbf24;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+  }
+  #mapTransitionOverlay.active { opacity: 1; pointer-events: auto; }
 
   /* Generic Overlays & Screens */
   .screen {
@@ -69,6 +78,7 @@
     cursor: pointer; transition: transform 0.1s, opacity 0.15s; text-align: center;
   }
   .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
   .btn-secondary { background: #334155; color: #f8fafc; border: 1px solid #475569; }
   .btn-danger { background: #dc2626; color: #fff; }
@@ -146,7 +156,7 @@
     position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
     background: rgba(15, 23, 42, 0.92); border: 1px solid #fbbf24; color: #fef3c7;
     padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    opacity: 0; transition: opacity 0.25s; pointer-events: none; white-space: nowrap;
+    opacity: 0; transition: opacity 0.25s; pointer-events: none; white-space: nowrap; z-index: 25;
   }
   #toast.show { opacity: 1; }
 
@@ -175,17 +185,17 @@
   }
   .seed-chip.active { background: #d97706; color: #0f172a; font-weight: 700; }
   #actionBtn {
-    width: 118px; height: 54px; border-radius: 16px; border: 2px solid #fef3c7;
+    min-width: 132px; height: 54px; padding: 0 14px; border-radius: 16px; border: 2px solid #fef3c7;
     background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a;
     font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.45);
   }
 
-  /* Smartphone Overlay */
-  #phoneModal, #houseModal, #gameOverModal {
+  /* Generic Interactive Modal */
+  .modal-backdrop {
     position: absolute; inset: 0; background: rgba(2, 6, 23, 0.78);
     display: none; justify-content: center; align-items: center; z-index: 30; padding: 14px;
   }
-  #phoneModal.active, #houseModal.active, #gameOverModal.active { display: flex; }
+  .modal-backdrop.active { display: flex; }
 
   .phone-frame {
     width: 100%; max-width: 680px; height: 86vh; background: #0f172a;
@@ -200,7 +210,7 @@
     display: flex; background: #1e293b; border-bottom: 1px solid #334155;
   }
   .phone-tab {
-    flex: 1; padding: 9px 6px; text-align: center; font-size: 11.5px; font-weight: 700;
+    flex: 1; padding: 9px 6px; text-align: center; font-size: 11px; font-weight: 700;
     color: #94a3b8; cursor: pointer; border-bottom: 2px solid transparent;
   }
   .phone-tab.active { color: #fbbf24; border-bottom-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
@@ -214,6 +224,20 @@
   .tag-up { color: #4ade80; font-weight: 700; }
   .tag-down { color: #f87171; font-weight: 700; }
   .tag-norm { color: #fbbf24; font-weight: 700; }
+
+  /* Fishing Minigame Bar */
+  .fish-track {
+    position: relative; width: 100%; height: 28px; background: #0f172a;
+    border: 2px solid #38bdf8; border-radius: 14px; overflow: hidden; margin: 14px 0;
+  }
+  .fish-sweet {
+    position: absolute; top: 0; bottom: 0; background: rgba(34, 197, 94, 0.45);
+    border-left: 2px solid #4ade80; border-right: 2px solid #4ade80;
+  }
+  .fish-cursor {
+    position: absolute; top: 2px; bottom: 2px; width: 10px; border-radius: 6px;
+    background: #fbbf24; box-shadow: 0 0 8px #f59e0b;
+  }
 </style>
 </head>
 <body>
@@ -228,6 +252,13 @@
     <button class="btn btn-primary" onclick="tryLockLandscape()">Coba Kunci Mode Miring</button>
   </div>
 
+  <!-- Map Transition Overlay -->
+  <div id="mapTransitionOverlay">
+    <div style="font-size:28px; margin-bottom:8px;">🚶🏽‍♂️</div>
+    <div id="transitionTitle" style="font-size:17px; font-weight:800;">Menuju Area Baru...</div>
+    <div id="transitionSub" style="font-size:12px; color:#94a3b8; margin-top:4px;">Memuat wilayah Kelurahan Rindang Jaya</div>
+  </div>
+
   <!-- Canvas World -->
   <canvas id="gameCanvas"></canvas>
 
@@ -235,13 +266,10 @@
   <div id="mainMenu" class="screen active">
     <div class="menu-container">
       <div class="menu-brand">
-        <div class="badge">PROTOTIPE TAHAP 1 • LANDSCAPE</div>
+        <div class="badge">PROTOTIPE TAHAP 2 • PINDAH MAP &amp; PASAR</div>
         <h1>Anak Rantau <span>Simulator</span></h1>
         <p>
-          Simulasi kehidupan merantau di Kelurahan Rindang Jaya tanpa ending tamat. Kelola kebun, pantau cuaca acak &amp; harga pasar Senin, bayar cicilan sewa Tanggal 5, dan jelajahi misteri malam.
-        </p>
-        <p style="margin-top:8px; font-size:11px; color:#94a3b8;">
-          Tips Safari iOS: Ketuk tombol Bagikan (Share) → <b>Tambah ke Layar Utama</b> agar tampil penuh seperti aplikasi.
+          Jelajahi Kelurahan Rindang Jaya! Kelola kebun di halaman kontrakan, pindah map ke <b>Pasar &amp; Gang Asri</b> untuk menjual hasil panen langsung ke pedagang, bertamu ke rumah warga (tutup 23.30), dan memancing di <b>Dermaga Sungai</b>.
         </p>
       </div>
       <div class="menu-buttons">
@@ -302,14 +330,14 @@
       <div class="app-card app-row">
         <div>
           <b>Efek Suara Sintesis Ringan</b>
-          <div style="font-size:11px; color:#94a3b8;">Suara aksi cangkul, siram, panen &amp; notifikasi HP.</div>
+          <div style="font-size:11px; color:#94a3b8;">Suara aksi kebun, memancing &amp; pindah area.</div>
         </div>
         <button id="soundToggleBtn" class="btn btn-primary btn-sm" onclick="toggleSound()">Aktif</button>
       </div>
       <div class="app-card app-row">
         <div>
           <b>Partikel Cuaca (Hujan / Terik)</b>
-          <div style="font-size:11px; color:#94a3b8;">Matikan jika ingin tampilan lebih ringan di perangkat lama.</div>
+          <div style="font-size:11px; color:#94a3b8;">Matikan jika ingin tampilan lebih ringan.</div>
         </div>
         <button id="weatherFxBtn" class="btn btn-primary btn-sm" onclick="toggleWeatherFx()">Aktif</button>
       </div>
@@ -327,14 +355,14 @@
   <div id="guideScreen" class="screen" style="background:rgba(15,23,42,0.95);">
     <div class="card-panel">
       <div class="card-header">
-        <h2>Panduan Singkat Prototipe Tahap 1</h2>
+        <h2>Panduan Prototipe Tahap 2</h2>
         <button class="btn btn-secondary btn-sm" onclick="openScreen('mainMenu')">Kembali</button>
       </div>
       <ul style="padding-left:18px; font-size:12.5px; line-height:1.6; color:#e2e8f0;">
-        <li><b>Waktu:</b> 1 menit in-game = 1 detik nyata (06.00 – 02.00). Tidur ≤ 23.00 bangun 06.00; tidur &gt; 23.00 telat bangun 09.00. Lewat 02.00 pingsan masuk Klinik Dokter (-Rp 35.000).</li>
-        <li><b>Berkebun:</b> Dekati petak tanah → tekan tombol aksi di kanan bawah untuk <b>Cangkul → Tanam Bibit → Siram Air</b> (isi ulang air di <b>Sumur Tua</b>) → <b>Panen</b>, lalu jual di <b>Kotak Jual / Tengkulak</b> di depan rumah.</li>
-        <li><b>Cuaca &amp; Harga Mingguan:</b> Cuaca diacak setiap pagi (Hujan otomatis menyiram kebun!). Setiap hari <b>Senin (Tgl 1, 8, 15, 22)</b> harga pasar diacak naik atau turun.</li>
-        <li><b>Sewa Tanggal 5 (Death Game):</b> Tagihan sewa Rp 150.000 jatuh tempo tiap Tanggal 5 (bisa dicicil di <b>RantauPay</b>). Jika tunggakan menembus 3 bulan penuh, kamu diusir (Game Over).</li>
+        <li><b>Pindah Map (Gerbang Panah Kuning):</b> Jalan ke arah panah penunjuk keluar di tepi peta untuk berpindah antar-wilayah: <b>Halaman Rumah</b> ↔ <b>Pasar &amp; Gang Asri</b> ↔ <b>Dermaga Sungai</b>.</li>
+        <li><b>Jual Hasil Kebun &amp; Ikan di Pasar:</b> Tidak ada tong jual di halaman rumah. Bawa hasil panen dan ikan ke <b>Lapak Pasar Rindang</b> (Wulan Sari &amp; Bu Siti) di area Pasar &amp; Gang Asri untuk menjualnya langsung.</li>
+        <li><b>Rumah Warga (Tutup Pukul 23.30):</b> Ajak bicara Pak RT Herman &amp; Wulan Sari untuk menaikkan keakraban. Setelah mencapai level <b>Ramah (Lv. 2)</b>, kamu bisa masuk ke rumah Pak RT Herman (terkunci mulai pukul <b>23.30 malam</b>).</li>
+        <li><b>Memancing Tanpa Umpan:</b> Pergi ke <b>Dermaga Sungai</b> dan tekan tombol aksi di ujung dermaga untuk melempar kail tanpa umpan (-6 Stamina).</li>
       </ul>
     </div>
   </div>
@@ -355,6 +383,7 @@
   <div id="hud">
     <div class="hud-top">
       <div class="hud-pill-group">
+        <div class="hud-pill" id="hudLocation" style="border-color:#f59e0b; color:#fbbf24;">📍 Halaman Rumah</div>
         <div class="hud-pill" id="hudDate">Thn 1 • Bln 1 • Tgl 1 (Sen)</div>
         <div class="hud-pill" id="hudTime">⏰ 06:00</div>
         <div class="hud-pill" id="hudWeather">☀️ Cerah</div>
@@ -391,11 +420,11 @@
   </div>
 
   <!-- 8. HOUSE SLEEP MODAL -->
-  <div id="houseModal">
+  <div id="houseModal" class="modal-backdrop">
     <div class="card-panel" style="max-width:440px;">
       <div class="card-header">
         <h2>🏠 Rumah Kontrakan</h2>
-        <button class="btn btn-secondary btn-sm" onclick="closeHouseModal()">Tutup</button>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('houseModal')">Tutup</button>
       </div>
       <p style="font-size:12.5px; color:#cbd5e1; margin-bottom:12px; line-height:1.5;">
         Tidur ≤ 23.00 bangun pukul <b>06.00</b>. Tidur di atas 23.00 telat bangun pukul <b>09.00</b>.
@@ -407,15 +436,56 @@
     </div>
   </div>
 
-  <!-- 9. SMARTPHONE MODAL -->
-  <div id="phoneModal">
+  <!-- 9. MARKET / LAPAK PASAR MODAL -->
+  <div id="marketModal" class="modal-backdrop">
+    <div class="card-panel" style="max-width:540px;">
+      <div class="card-header">
+        <h2>🏪 Lapak Pasar Rindang Jaya</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('marketModal')">Tutup</button>
+      </div>
+      <div id="marketModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 10. NPC DIALOG MODAL -->
+  <div id="npcModal" class="modal-backdrop">
+    <div class="card-panel" style="max-width:480px;">
+      <div class="card-header">
+        <h2 id="npcModalTitle">Warga Kelurahan</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('npcModal')">Tutup</button>
+      </div>
+      <div id="npcModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 11. FISHING MINIGAME MODAL -->
+  <div id="fishingModal" class="modal-backdrop">
+    <div class="card-panel" style="max-width:440px; text-align:center;">
+      <div class="card-header">
+        <h2>🎣 Memancing di Dermaga Sungai</h2>
+        <button class="btn btn-secondary btn-sm" onclick="cancelFishing()">Batal</button>
+      </div>
+      <p style="font-size:12.5px; color:#cbd5e1;">
+        Tekan tombol <b>Tarik Kail!</b> tepat saat penanda kuning berada di zona hijau!
+      </p>
+      <div class="fish-track">
+        <div id="fishSweetZone" class="fish-sweet" style="left:38%; width:24%;"></div>
+        <div id="fishCursor" class="fish-cursor" style="left:0%;"></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%; font-size:15px;" onclick="hookFishNow()">🎣 Tarik Kail!</button>
+    </div>
+  </div>
+
+  <!-- 12. SMARTPHONE MODAL -->
+  <div id="phoneModal" class="modal-backdrop">
     <div class="phone-frame">
       <div class="phone-status">
         <span id="phoneHeaderInfo">📱 RindangOS • 06:00</span>
-        <button class="btn btn-danger btn-sm" onclick="closePhone()">Tutup HP ✕</button>
+        <button class="btn btn-danger btn-sm" onclick="closeModal('phoneModal')">Tutup HP ✕</button>
       </div>
       <div class="phone-tabs">
         <div class="phone-tab active" data-tab="pay" onclick="switchPhoneTab('pay')">💳 RantauPay</div>
+        <div class="phone-tab" data-tab="maps" onclick="switchPhoneTab('maps')">🗺️ RindangMaps</div>
         <div class="phone-tab" data-tab="weather" onclick="switchPhoneTab('weather')">🌦️ Cuaca &amp; Pasar</div>
         <div class="phone-tab" data-tab="go" onclick="switchPhoneTab('go')">🛵 RantauGo</div>
         <div class="phone-tab" data-tab="mart" onclick="switchPhoneTab('mart')">🛒 RantauMart</div>
@@ -424,8 +494,8 @@
     </div>
   </div>
 
-  <!-- 10. GAME OVER MODAL -->
-  <div id="gameOverModal">
+  <!-- 13. GAME OVER MODAL -->
+  <div id="gameOverModal" class="modal-backdrop">
     <div class="card-panel" style="max-width:460px; text-align:center; border-color:#dc2626;">
       <h2 style="color:#f87171; font-size:22px; margin-bottom:8px;">GAME OVER — DEATH GAME</h2>
       <p id="gameOverReason" style="font-size:13px; color:#e2e8f0; line-height:1.5; margin-bottom:16px;"></p>
@@ -435,7 +505,7 @@
 </div>
 
 <script>
-// --- AUDIO ENGINE (LIGHTWEIGHT SYNTH) ---
+// --- AUDIO ENGINE ---
 let soundEnabled = true;
 let weatherFxEnabled = true;
 let audioCtx = null;
@@ -457,15 +527,13 @@ function playTone(freq, duration = 0.08, type = 'triangle') {
   } catch (e) {}
 }
 
-// --- ORIENTATION LOCK HELPER ---
+// --- ORIENTATION LOCK ---
 function tryLockLandscape() {
   const el = document.documentElement;
-  if (el.requestFullscreen) {
-    el.requestFullscreen().catch(() => {});
-  }
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
   if (screen.orientation && screen.orientation.lock) {
     screen.orientation.lock('landscape').catch(() => {
-      showToast("Miringkan HP/iPad secara fisik jika layar belum berputar.");
+      showToast("Miringkan HP/iPad secara fisik (pastikan Kunci Orientasi mati).");
     });
   } else {
     showToast("Miringkan HP/iPad secara fisik (pastikan Kunci Orientasi mati).");
@@ -478,12 +546,19 @@ window.addEventListener('load', () => {
   }
 });
 
-// --- GAME STATE ---
+// --- DATABASES ---
 const CROPS_DB = {
   cabai: { name: "Cabai Rawit", icon: "🌶️", seedCost: 15000, baseSell: 42000, days: 2 },
   bayam: { name: "Bayam Segar", icon: "🥬", seedCost: 10000, baseSell: 26000, days: 1 },
   tomat: { name: "Tomat Merah", icon: "🍅", seedCost: 20000, baseSell: 58000, days: 3 }
 };
+
+const FISH_DB = [
+  { id: "lele", name: "Ikan Lele Sungai", icon: "🐟", baseSell: 22000, weight: 35 },
+  { id: "nila", name: "Ikan Nila Segar", icon: "🐠", baseSell: 30000, weight: 30 },
+  { id: "gurame", name: "Ikan Gurame Rindang", icon: "🐡", baseSell: 52000, weight: 20 },
+  { id: "patin", name: "Ikan Patin Emas", icon: "🦈", baseSell: 75000, weight: 15 }
+];
 
 const WEATHERS = [
   { id: "cerah", label: "☀️ Cerah Terik", rain: false },
@@ -492,11 +567,19 @@ const WEATHERS = [
   { id: "badai", label: "⛈️ Hujan Badai (Macet)", rain: true }
 ];
 
+const MAP_NAMES = {
+  yard: "📍 Halaman Rumah",
+  market: "📍 Pasar & Gang Asri",
+  rt_house: "📍 Dalam Rumah Pak RT",
+  river: "📍 Dermaga Sungai"
+};
+
 let state = null;
 let selectedGender = "Cowok";
 let prologueStep = 0;
 let activePhoneTab = "pay";
 let isPaused = true;
+let isTransitioning = false;
 
 function createFreshState(name, gender) {
   const plots = [];
@@ -504,8 +587,8 @@ function createFreshState(name, gender) {
     for (let c = 0; c < 4; c++) {
       plots.push({
         id: r * 4 + c,
-        x: 230 + c * 58,
-        y: 235 + r * 58,
+        x: 215 + c * 58,
+        y: 225 + r * 58,
         tilled: false,
         watered: false,
         crop: null,
@@ -516,10 +599,11 @@ function createFreshState(name, gender) {
   return {
     name: name || "Rantau",
     gender: gender || "Cowok",
+    currentMap: "yard",
     year: 1,
     month: 1,
     day: 1,
-    minutes: 6 * 60, // 06:00
+    minutes: 6 * 60,
     money: 250000,
     stamina: 100,
     maxStamina: 100,
@@ -533,10 +617,39 @@ function createFreshState(name, gender) {
     selectedSeed: "cabai",
     seeds: { cabai: 3, bayam: 2, tomat: 1 },
     harvest: { cabai: 0, bayam: 0, tomat: 0 },
+    fishBag: { lele: 0, nila: 0, gurame: 0, patin: 0 },
+    affinity: { herman: 1, wulan: 1 },
+    talkedToday: { herman: false, wulan: false },
     workedToday: false,
-    player: { x: 155, y: 260, speed: 155 },
+    player: { x: 150, y: 245, speed: 165 },
     plots
   };
+}
+
+// --- MAP TRANSITION SYSTEM ---
+function switchMap(targetMap, spawnX, spawnY) {
+  if (isTransitioning) return;
+  isTransitioning = true;
+  isPaused = true;
+
+  const overlay = document.getElementById('mapTransitionOverlay');
+  document.getElementById('transitionTitle').textContent = `Menuju ${MAP_NAMES[targetMap].replace('📍 ', '')}`;
+  document.getElementById('transitionSub').textContent = "Waktu dijeda sejenak selama perpindahan area...";
+  overlay.classList.add('active');
+  playTone(420, 0.08);
+
+  setTimeout(() => {
+    state.currentMap = targetMap;
+    state.player.x = spawnX;
+    state.player.y = spawnY;
+    updateHUD();
+  }, 260);
+
+  setTimeout(() => {
+    overlay.classList.remove('active');
+    isTransitioning = false;
+    isPaused = false;
+  }, 560);
 }
 
 // --- NAVIGATION & MENUS ---
@@ -571,11 +684,11 @@ function renderPrologue() {
   const btn = document.getElementById('proNextBtn');
   if (prologueStep === 0) {
     tag.textContent = "Adegan 1 — Stasiun / Terminal Subuh (Hujan Gerimis)";
-    txt.textContent = `Berbekal ijazah, satu koper usang, dan sisa tabungan Rp 250.000, ${state.name} meninggalkan kampung halaman menuju rumah kontrakan kecil di Kelurahan Rindang Jaya untuk memulai hidup mandiri.`;
+    txt.textContent = `Berbekal ijazah, satu koper usang, dan sisa tabungan Rp 250.000, ${state.name} meninggalkan kampung halaman menuju rumah kontrakan kecil di Kelurahan Rindang Jaya.`;
     btn.textContent = "Lanjut Adegan 2 →";
   } else {
     tag.textContent = "Adegan 2 — Sambutan Pak RT Herman di Halaman Kontrakan";
-    txt.textContent = `"Selamat datang di Kelurahan Rindang Jaya, ${state.name}! Pekarangan di samping ini silakan ditanami cabai atau sayur buat tambahan uang. Ingat, sewa kontrakan jatuh tempo tiap Tanggal 5—jangan sampai nunggak 3 bulan. Kalau sudah lewat tengah malam, jangan sembarangan ke gang belakang!"`;
+    txt.textContent = `"Selamat datang di Kelurahan Rindang Jaya, ${state.name}! Pekarangan di samping ini bisa kamu tanami. Kalau mau jual hasil panen atau beli bibit, jalan saja lewat gerbang kanan ke Pasar & Gang Asri. Ingat, rumah warga tutup pukul 23.30 malam!"`;
     btn.textContent = "Mulai Hari Pertama →";
   }
 }
@@ -607,7 +720,7 @@ function exitToMenu() {
 // --- SAVE / LOAD ---
 function quickSave() {
   if (!state) return;
-  localStorage.setItem('ars_save_slot_1', JSON.stringify(state));
+  localStorage.setItem('ars_v2_slot_1', JSON.stringify(state));
   playTone(740, 0.1);
   showToast("Progres disimpan ke Slot 1!");
 }
@@ -616,7 +729,7 @@ function openLoadScreen() {
   const list = document.getElementById('saveSlotsList');
   list.innerHTML = "";
   for (let i = 1; i <= 3; i++) {
-    const raw = localStorage.getItem(`ars_save_slot_${i}`);
+    const raw = localStorage.getItem(`ars_v2_slot_${i}`);
     const div = document.createElement('div');
     div.className = 'slot-item';
     if (raw) {
@@ -624,7 +737,7 @@ function openLoadScreen() {
       div.innerHTML = `
         <div>
           <b>Slot ${i}: ${data.name} (${data.gender})</b>
-          <div style="font-size:11px; color:#94a3b8;">Tahun ${data.year} • Bulan ${data.month} • Tgl ${data.day} • Rp ${data.money.toLocaleString('id-ID')}</div>
+          <div style="font-size:11px; color:#94a3b8;">Thn ${data.year} • Bln ${data.month} • Tgl ${data.day} • Rp ${data.money.toLocaleString('id-ID')}</div>
         </div>
         <button class="btn btn-primary btn-sm" onclick="loadSlot(${i})">Muat</button>
       `;
@@ -640,7 +753,7 @@ function openLoadScreen() {
 }
 
 function loadSlot(slot) {
-  const raw = localStorage.getItem(`ars_save_slot_${slot}`);
+  const raw = localStorage.getItem(`ars_v2_slot_${slot}`);
   if (!raw) return;
   state = JSON.parse(raw);
   tryLockLandscape();
@@ -660,11 +773,7 @@ function toggleWeatherFx() {
 
 // --- WEATHER & WEEKLY MARKET ---
 function rollDailyWeather(forceClear = false) {
-  if (forceClear) {
-    state.weather = WEATHERS[0];
-  } else {
-    state.weather = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
-  }
+  state.weather = forceClear ? WEATHERS[0] : WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
   if (state.weather.rain) {
     state.plots.forEach(p => { if (p.tilled) p.watered = true; });
   }
@@ -674,23 +783,20 @@ function rollWeeklyMarket() {
   const roll = Math.random();
   if (roll < 0.33) {
     state.marketMod = 0.75;
-    state.marketLabel = "Turun (-25% — Borong Bibit!)";
+    state.marketLabel = "Turun (-25% — Borong Bibit di Pasar!)";
   } else if (roll < 0.68) {
     state.marketMod = 1.0;
     state.marketLabel = "Normal (100%)";
   } else {
     state.marketMod = 1.45;
-    state.marketLabel = "Melonjak (+45% — Jual Panen!)";
+    state.marketLabel = "Melonjak (+45% — Jual Panen di Pasar!)";
   }
 }
 
 // --- TIME, SLEEP & DAY ADVANCE ---
 function advanceDay(wakeHour) {
-  // Grow crops that were watered
   state.plots.forEach(p => {
-    if (p.crop && p.watered) {
-      p.growth += 1;
-    }
+    if (p.crop && p.watered) p.growth += 1;
     p.watered = false;
   });
 
@@ -704,16 +810,10 @@ function advanceDay(wakeHour) {
     }
   }
 
-  // Monday weekly market fluctuation (Tgl 1, 8, 15, 22)
-  if (state.day % 7 === 1) {
-    rollWeeklyMarket();
-  }
+  if (state.day % 7 === 1) rollWeeklyMarket();
 
-  // Rent due date check (Tanggal 5)
   if (state.day === 5) {
-    if (state.rentDue > 0) {
-      state.rentArrearsMonths += 1;
-    }
+    if (state.rentDue > 0) state.rentArrearsMonths += 1;
     state.rentDue += 150000;
     if (state.rentArrearsMonths >= 3) {
       triggerGameOver("Tunggakan sewa kontrakan sudah menembus 3 bulan penuh! Pemilik kontrakan menyita kunci rumah dan kamu diusir dari Kelurahan Rindang Jaya.");
@@ -724,14 +824,15 @@ function advanceDay(wakeHour) {
   state.minutes = wakeHour * 60;
   state.stamina = state.maxStamina;
   state.workedToday = false;
+  state.talkedToday = { herman: false, wulan: false };
   rollDailyWeather(false);
-  localStorage.setItem('ars_save_slot_1', JSON.stringify(state));
+  localStorage.setItem('ars_v2_slot_1', JSON.stringify(state));
   updateHUD();
   showToast(`Hari baru! Cuaca: ${state.weather.label}`);
 }
 
 function sleepUntilMorning() {
-  closeHouseModal();
+  closeModal('houseModal');
   const hr = Math.floor(state.minutes / 60);
   const wakeHour = (hr >= 23 || hr < 6) ? 9 : 6;
   playTone(440, 0.15);
@@ -739,51 +840,51 @@ function sleepUntilMorning() {
 }
 
 function powerNap() {
-  closeHouseModal();
+  closeModal('houseModal');
   state.minutes += 120;
   state.stamina = Math.min(state.maxStamina, state.stamina + 25);
   playTone(520, 0.1);
   showToast("Istirahat 2 jam selesai (+25 Stamina).");
-  if (state.minutes >= 26 * 60) {
-    passOutAtNight();
-  }
+  if (state.minutes >= 26 * 60) passOutAtNight();
   updateHUD();
 }
 
 function passOutAtNight() {
   isPaused = true;
-  closePhone();
-  closeHouseModal();
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
   const fee = 35000;
   if (state.money < fee) {
-    triggerGameOver("Kamu pingsan kelelahan lewat pukul 02.00 dini hari dan tidak punya biaya berobat di Klinik Dokter. Kondisi fisikmu drop total.");
+    triggerGameOver("Kamu pingsan kelelahan lewat pukul 02.00 dini hari dan tidak punya biaya berobat di Klinik Dokter.");
     return;
   }
   state.money -= fee;
-  alert("Kamu pingsan melewati pukul 02.00 dini hari! Kamu dirawat di Klinik Dokter (-Rp 35.000) dan baru bangun keesokan harinya.");
+  alert("Kamu pingsan melewati pukul 02.00 dini hari! Kamu dirawat di Klinik Dokter (-Rp 35.000) dan bangun di kontrakan esok pagi.");
+  state.currentMap = "yard";
+  state.player.x = 150;
+  state.player.y = 245;
   isPaused = false;
   advanceDay(6);
 }
 
 function triggerGameOver(reason) {
   isPaused = true;
-  closePhone();
-  closeHouseModal();
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
   document.getElementById('gameOverReason').textContent = reason;
   document.getElementById('gameOverModal').classList.add('active');
 }
 
 function resetToNewCharacter() {
-  document.getElementById('gameOverModal').classList.remove('active');
+  closeModal('gameOverModal');
   document.getElementById('hud').classList.remove('active');
   openScreen('newGameScreen');
 }
 
-// --- CONTEXTUAL FARMING & WORLD ACTIONS ---
-const HOUSE_DOOR = { x: 145, y: 185 };
-const WELL_POS = { x: 115, y: 365 };
-const SELL_BOX = { x: 525, y: 215 };
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+  isPaused = false;
+}
 
+// --- MAP OBJECTS & INTERACTIONS ---
 function dist(ax, ay, bx, by) {
   return Math.hypot(ax - bx, ay - by);
 }
@@ -792,28 +893,54 @@ function getNearbyTarget() {
   if (!state) return null;
   const px = state.player.x;
   const py = state.player.y;
+  const map = state.currentMap;
 
-  if (dist(px, py, HOUSE_DOOR.x, HOUSE_DOOR.y) < 48) return { type: 'house', label: '🏠 Masuk Rumah' };
-  if (dist(px, py, WELL_POS.x, WELL_POS.y) < 48) return { type: 'well', label: '🪣 Isi Air Sumur' };
-  if (dist(px, py, SELL_BOX.x, SELL_BOX.y) < 52) return { type: 'sell', label: '📦 Jual Panen' };
+  if (map === "yard") {
+    // Portal East -> Market & Gang Asri
+    if (px >= 585 && py >= 165 && py <= 245) return { type: 'portal', to: 'market', sx: 85, sy: 215, label: '➡️ Ke Pasar & Gang Asri' };
+    // House Door
+    if (dist(px, py, 145, 185) < 46) return { type: 'house', label: '🏠 Masuk Kontrakan' };
+    // Well
+    if (dist(px, py, 115, 360) < 46) return { type: 'well', label: '🪣 Isi Air Sumur' };
 
-  let nearestPlot = null;
-  let minD = 42;
-  for (const p of state.plots) {
-    const d = dist(px, py, p.x + 24, p.y + 24);
-    if (d < minD) {
-      minD = d;
-      nearestPlot = p;
+    // Plots
+    let nearestPlot = null;
+    let minD = 42;
+    for (const p of state.plots) {
+      const d = dist(px, py, p.x + 24, p.y + 24);
+      if (d < minD) { minD = d; nearestPlot = p; }
     }
+    if (nearestPlot) {
+      const cropInfo = nearestPlot.crop ? CROPS_DB[nearestPlot.crop] : null;
+      if (!nearestPlot.tilled) return { type: 'plot', plot: nearestPlot, label: '⛏️ Cangkul Tanah' };
+      if (!nearestPlot.crop) return { type: 'plot', plot: nearestPlot, label: `🌱 Tanam ${CROPS_DB[state.selectedSeed].name}` };
+      if (nearestPlot.growth >= cropInfo.days) return { type: 'plot', plot: nearestPlot, label: `🧺 Panen ${cropInfo.name}` };
+      if (!nearestPlot.watered) return { type: 'plot', plot: nearestPlot, label: '💧 Siram Tanaman' };
+      return { type: 'plot', plot: nearestPlot, label: '🌿 Sudah Disiram' };
+    }
+  } else if (map === "market") {
+    // Portal West -> Yard
+    if (px <= 75 && py >= 175 && py <= 255) return { type: 'portal', to: 'yard', sx: 565, sy: 205, label: '⬅️ Ke Halaman Rumah' };
+    // Portal South -> Dermaga Sungai
+    if (py >= 385 && px >= 295 && px <= 385) return { type: 'portal', to: 'river', sx: 340, sy: 120, label: '⬇️ Ke Dermaga Sungai' };
+    // Lapak Pasar Wulan Sari
+    if (dist(px, py, 210, 175) < 55) return { type: 'market_stall', label: '🏪 Lapak Pasar (Jual/Beli)' };
+    // Pak RT Herman NPC
+    if (dist(px, py, 445, 225) < 46) return { type: 'npc_herman', label: '🗣️ Bicara Pak RT Herman' };
+    // Pak RT House Door
+    if (dist(px, py, 515, 165) < 46) return { type: 'rt_door', label: '🚪 Pintu Rumah Pak RT' };
+  } else if (map === "rt_house") {
+    // Exit Door
+    if (py >= 345 && px >= 295 && px <= 385) return { type: 'portal', to: 'market', sx: 515, sy: 185, label: '🚪 Keluar ke Gang Asri' };
+    // Arsip Table
+    if (dist(px, py, 340, 185) < 55) return { type: 'rt_arsip', label: '📜 Baca Arsip Kelurahan' };
+  } else if (map === "river") {
+    // Portal North -> Market & Gang Asri
+    if (py <= 105 && px >= 295 && px <= 385) return { type: 'portal', to: 'market', sx: 340, sy: 365, label: '⬆️ Ke Pasar & Gang Asri' };
+    // Fishing Spot at Pier End
+    if (dist(px, py, 340, 290) < 52) return { type: 'fish_spot', label: '🎣 Mancing (Tanpa Umpan)' };
   }
-  if (nearestPlot) {
-    const cropInfo = nearestPlot.crop ? CROPS_DB[nearestPlot.crop] : null;
-    if (!nearestPlot.tilled) return { type: 'plot', plot: nearestPlot, label: '⛏️ Cangkul Tanah' };
-    if (!nearestPlot.crop) return { type: 'plot', plot: nearestPlot, label: `🌱 Tanam ${CROPS_DB[state.selectedSeed].name}` };
-    if (nearestPlot.growth >= cropInfo.days) return { type: 'plot', plot: nearestPlot, label: `🧺 Panen ${cropInfo.name}` };
-    if (!nearestPlot.watered) return { type: 'plot', plot: nearestPlot, label: '💧 Siram Tanaman' };
-    return { type: 'plot', plot: nearestPlot, label: '🌿 Sudah Disiram' };
-  }
+
   return { type: 'none', label: '📱 Buka HP' };
 }
 
@@ -822,6 +949,11 @@ function triggerContextAction() {
   const target = getNearbyTarget();
   if (!target || target.type === 'none') {
     openPhone();
+    return;
+  }
+
+  if (target.type === 'portal') {
+    switchMap(target.to, target.sx, target.sy);
     return;
   }
 
@@ -840,28 +972,6 @@ function triggerContextAction() {
     return;
   }
 
-  if (target.type === 'sell') {
-    let totalEarned = 0;
-    let count = 0;
-    for (const k of Object.keys(state.harvest)) {
-      const qty = state.harvest[k];
-      if (qty > 0) {
-        totalEarned += Math.round(qty * CROPS_DB[k].baseSell * state.marketMod);
-        count += qty;
-        state.harvest[k] = 0;
-      }
-    }
-    if (count === 0) {
-      showToast("Belum ada hasil panen di tas untuk dijual.");
-    } else {
-      state.money += totalEarned;
-      playTone(820, 0.14);
-      showToast(`Terjual ${count} hasil panen: +Rp ${totalEarned.toLocaleString('id-ID')}!`);
-      updateHUD();
-    }
-    return;
-  }
-
   if (target.type === 'plot') {
     const p = target.plot;
     if (!p.tilled) {
@@ -869,11 +979,11 @@ function triggerContextAction() {
       p.tilled = true;
       if (state.weather.rain) p.watered = true;
       playTone(320, 0.07);
-      showToast("Tanah berhasil dicangkul.");
+      showToast("Tanah dicangkul. Bawa hasil panen ke Pasar untuk dijual!");
     } else if (!p.crop) {
       const sKey = state.selectedSeed;
       if (state.seeds[sKey] <= 0) {
-        showToast(`Bibit ${CROPS_DB[sKey].name} habis! Beli di RantauMart.`);
+        showToast(`Bibit ${CROPS_DB[sKey].name} habis! Beli di Lapak Pasar.`);
         return;
       }
       state.seeds[sKey] -= 1;
@@ -890,10 +1000,10 @@ function triggerContextAction() {
         p.growth = 0;
         p.watered = false;
         playTone(760, 0.12);
-        showToast(`Panen 1 ${cInfo.name}! Jual di Kotak Jual depan rumah.`);
+        showToast(`Panen 1 ${cInfo.name}! Bawa ke Lapak Pasar untuk dijual.`);
       } else if (!p.watered) {
         if (state.water <= 0) {
-          showToast("Air habis! Isi ulang di Sumur Tua sudut halaman.");
+          showToast("Air habis! Isi ulang di Sumur Tua.");
           return;
         }
         if (!consumeStamina(4)) return;
@@ -906,12 +1016,46 @@ function triggerContextAction() {
       }
     }
     updateHUD();
+    return;
+  }
+
+  if (target.type === 'market_stall') {
+    openMarketStall();
+    return;
+  }
+
+  if (target.type === 'npc_herman') {
+    talkToHerman();
+    return;
+  }
+
+  if (target.type === 'rt_door') {
+    tryEnterRtHouse();
+    return;
+  }
+
+  if (target.type === 'rt_arsip') {
+    isPaused = true;
+    document.getElementById('npcModalTitle').textContent = "📜 Catatan Arsip Pak RT Herman";
+    document.getElementById('npcModalBody').innerHTML = `
+      <p style="line-height:1.6; color:#e2e8f0; margin-bottom:10px;">
+        Di atas meja kayu terdapat buku catatan kelurahan: <i>"Harga komoditas Pasar Rindang Jaya selalu diacak ulang setiap hari Senin. Warga juga sering mencari ikan patin emas di Dermaga Sungai saat cuaca mendung."</i>
+      </p>
+      <div style="font-size:11.5px; color:#fbbf24;">Petunjuk rahasia terbuka karena keakrabanmu dengan Pak RT!</div>
+    `;
+    document.getElementById('npcModal').classList.add('active');
+    return;
+  }
+
+  if (target.type === 'fish_spot') {
+    startFishingMinigame();
+    return;
   }
 }
 
 function consumeStamina(cost) {
   if (state.stamina < cost) {
-    showToast("Stamina terlalu rendah! Makan/minum di RantauMart atau tidur.");
+    showToast("Stamina terlalu rendah! Makan di Pasar/HP atau tidur.");
     return false;
   }
   state.stamina -= cost;
@@ -926,9 +1070,217 @@ function selectSeed(seedKey) {
   updateHUD();
 }
 
-function closeHouseModal() {
-  document.getElementById('houseModal').classList.remove('active');
-  isPaused = false;
+// --- MARKET STALL (SELL CROPS & FISH DIRECTLY AT MARKET) ---
+function openMarketStall() {
+  isPaused = true;
+  if (!state.talkedToday.wulan) {
+    state.talkedToday.wulan = true;
+    state.affinity.wulan += 1;
+  }
+  renderMarketStall();
+  document.getElementById('marketModal').classList.add('active');
+  playTone(620, 0.08);
+}
+
+function renderMarketStall() {
+  const body = document.getElementById('marketModalBody');
+  let cropCount = 0;
+  let cropTotal = 0;
+  let cropLines = [];
+  for (const k of Object.keys(state.harvest)) {
+    const q = state.harvest[k];
+    if (q > 0) {
+      const val = Math.round(q * CROPS_DB[k].baseSell * state.marketMod);
+      cropCount += q;
+      cropTotal += val;
+      cropLines.push(`${CROPS_DB[k].icon} ${CROPS_DB[k].name} x${q} (Rp ${val.toLocaleString('id-ID')})`);
+    }
+  }
+
+  let fishCount = 0;
+  let fishTotal = 0;
+  let fishLines = [];
+  for (const f of FISH_DB) {
+    const q = state.fishBag[f.id] || 0;
+    if (q > 0) {
+      const val = Math.round(q * f.baseSell * state.marketMod);
+      fishCount += q;
+      fishTotal += val;
+      fishLines.push(`${f.icon} ${f.name} x${q} (Rp ${val.toLocaleString('id-ID')})`);
+    }
+  }
+
+  body.innerHTML = `
+    <div style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">
+      <b>Wulan Sari:</b> "Selamat datang di Lapak Pasar Rindang! Harga pasar minggu ini: <span style="color:#fbbf24;">${state.marketLabel}</span>."
+    </div>
+    <div class="app-card">
+      <div class="app-row">
+        <div>
+          <b>🧺 Jual Hasil Kebun di Tas</b>
+          <div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">
+            ${cropCount > 0 ? cropLines.join('<br/>') : 'Belum ada hasil panen di tas.'}
+          </div>
+        </div>
+        <button class="btn btn-success btn-sm" ${cropCount === 0 ? 'disabled' : ''} onclick="sellAllCropsAtMarket()">
+          Jual (+Rp ${cropTotal.toLocaleString('id-ID')})
+        </button>
+      </div>
+    </div>
+    <div class="app-card">
+      <div class="app-row">
+        <div>
+          <b>🐟 Jual Hasil Pancingan di Tas</b>
+          <div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">
+            ${fishCount > 0 ? fishLines.join('<br/>') : 'Belum ada ikan hasil pancingan.'}
+          </div>
+        </div>
+        <button class="btn btn-success btn-sm" ${fishCount === 0 ? 'disabled' : ''} onclick="sellAllFishAtMarket()">
+          Jual (+Rp ${fishTotal.toLocaleString('id-ID')})
+        </button>
+      </div>
+    </div>
+    <div class="app-card">
+      <b>🌱 Beli Bibit Sayur Segar</b>
+      <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="buySeedMarket('cabai')">🌶️ Cabai (Rp ${Math.round(CROPS_DB.cabai.seedCost * state.marketMod).toLocaleString('id-ID')})</button>
+        <button class="btn btn-primary btn-sm" onclick="buySeedMarket('bayam')">🥬 Bayam (Rp ${Math.round(CROPS_DB.bayam.seedCost * state.marketMod).toLocaleString('id-ID')})</button>
+        <button class="btn btn-primary btn-sm" onclick="buySeedMarket('tomat')">🍅 Tomat (Rp ${Math.round(CROPS_DB.tomat.seedCost * state.marketMod).toLocaleString('id-ID')})</button>
+      </div>
+    </div>
+  `;
+}
+
+function sellAllCropsAtMarket() {
+  let earned = 0;
+  for (const k of Object.keys(state.harvest)) {
+    if (state.harvest[k] > 0) {
+      earned += Math.round(state.harvest[k] * CROPS_DB[k].baseSell * state.marketMod);
+      state.harvest[k] = 0;
+    }
+  }
+  if (earned > 0) {
+    state.money += earned;
+    playTone(840, 0.14);
+    showToast(`Hasil kebun terjual di pasar: +Rp ${earned.toLocaleString('id-ID')}!`);
+    renderMarketStall();
+    updateHUD();
+  }
+}
+
+function sellAllFishAtMarket() {
+  let earned = 0;
+  for (const f of FISH_DB) {
+    const q = state.fishBag[f.id] || 0;
+    if (q > 0) {
+      earned += Math.round(q * f.baseSell * state.marketMod);
+      state.fishBag[f.id] = 0;
+    }
+  }
+  if (earned > 0) {
+    state.money += earned;
+    playTone(860, 0.14);
+    showToast(`Ikan pancingan terjual di pasar: +Rp ${earned.toLocaleString('id-ID')}!`);
+    renderMarketStall();
+    updateHUD();
+  }
+}
+
+function buySeedMarket(key) {
+  const cost = Math.round(CROPS_DB[key].seedCost * state.marketMod);
+  if (state.money < cost) {
+    showToast("Saldo kas tidak cukup!");
+    return;
+  }
+  state.money -= cost;
+  state.seeds[key] += 1;
+  playTone(640, 0.08);
+  showToast(`Membeli 1 bibit ${CROPS_DB[key].name} di pasar.`);
+  renderMarketStall();
+  updateHUD();
+}
+
+// --- NPC & HOUSE ACCESS (CLOSED AT 23:30) ---
+function talkToHerman() {
+  isPaused = true;
+  if (!state.talkedToday.herman) {
+    state.talkedToday.herman = true;
+    state.affinity.herman += 1;
+  }
+  const lv = state.affinity.herman;
+  document.getElementById('npcModalTitle').textContent = `👨🏽 Pak RT Herman (Keakraban Lv. ${lv})`;
+  document.getElementById('npcModalBody').innerHTML = `
+    <p style="line-height:1.6; color:#e2e8f0; margin-bottom:10px;">
+      "Halo ${state.name}! Rajin-rajinlah jual hasil panen ke Lapak Pasar Wulan Sari. ${lv >= 2 ? 'Karena kita sudah akrab, pintu rumah Bapak di belakang terbuka kalau mau mampir—asal jangan lewat pukul 23.30 malam ya!' : 'Sering-seringlah menyapa warga biar makin akrab!'}"
+    </p>
+    <div style="font-size:11.5px; color:#4ade80;">Status Pintu Rumah Pak RT: ${lv >= 2 ? 'Terbuka (06.00 – 23.29)' : 'Terkunci (Butuh Keakraban Lv. 2)'}</div>
+  `;
+  document.getElementById('npcModal').classList.add('active');
+  playTone(540, 0.08);
+}
+
+function tryEnterRtHouse() {
+  const hr = Math.floor(state.minutes / 60);
+  const min = Math.floor(state.minutes % 60);
+  const isClosedNight = (hr === 23 && min >= 30) || hr >= 24 || hr < 6;
+
+  if (isClosedNight) {
+    showToast("Sudah lewat pukul 23.30 malam! Rumah warga sudah tutup.");
+    playTone(240, 0.14);
+    return;
+  }
+  if (state.affinity.herman < 2) {
+    showToast("Pintu terkunci. Ajak bicara Pak RT Herman dulu hingga Lv. 2!");
+    playTone(280, 0.12);
+    return;
+  }
+  switchMap('rt_house', 340, 325);
+}
+
+// --- FISHING MINIGAME (NO BAIT, USES STAMINA) ---
+let fishingTimer = null;
+let fishCursorPos = 0;
+let fishCursorDir = 1;
+
+function startFishingMinigame() {
+  if (!consumeStamina(6)) return;
+  updateHUD();
+  isPaused = true;
+  fishCursorPos = 0;
+  fishCursorDir = 1;
+  document.getElementById('fishingModal').classList.add('active');
+  playTone(520, 0.1);
+
+  clearInterval(fishingTimer);
+  fishingTimer = setInterval(() => {
+    fishCursorPos += fishCursorDir * 3.2;
+    if (fishCursorPos >= 96) { fishCursorPos = 96; fishCursorDir = -1; }
+    if (fishCursorPos <= 0) { fishCursorPos = 0; fishCursorDir = 1; }
+    document.getElementById('fishCursor').style.left = `${fishCursorPos}%`;
+  }, 25);
+}
+
+function cancelFishing() {
+  clearInterval(fishingTimer);
+  closeModal('fishingModal');
+}
+
+function hookFishNow() {
+  clearInterval(fishingTimer);
+  closeModal('fishingModal');
+  state.minutes += 15;
+
+  if (fishCursorPos >= 36 && fishCursorPos <= 64) {
+    const caught = FISH_DB[Math.floor(Math.random() * FISH_DB.length)];
+    state.fishBag[caught.id] = (state.fishBag[caught.id] || 0) + 1;
+    playTone(820, 0.15);
+    showToast(`Dapat ${caught.icon} ${caught.name}! Jual di Lapak Pasar.`);
+  } else {
+    playTone(260, 0.14);
+    showToast("Ikan lepas! Lempar kail lagi untuk mencoba.");
+  }
+  if (state.minutes >= 26 * 60) passOutAtNight();
+  updateHUD();
 }
 
 // --- SMARTPHONE APPS ---
@@ -937,11 +1289,6 @@ function openPhone() {
   document.getElementById('phoneModal').classList.add('active');
   renderPhoneApp();
   playTone(680, 0.06);
-}
-
-function closePhone() {
-  document.getElementById('phoneModal').classList.remove('active');
-  isPaused = false;
 }
 
 function switchPhoneTab(tab) {
@@ -954,7 +1301,7 @@ function switchPhoneTab(tab) {
 
 function renderPhoneApp() {
   if (!state) return;
-  document.getElementById('phoneHeaderInfo').textContent = `📱 RindangOS • ${formatTime(state.minutes)} • Saldo Rp ${state.money.toLocaleString('id-ID')}`;
+  document.getElementById('phoneHeaderInfo').textContent = `📱 RindangOS • ${formatTime(state.minutes)} • Rp ${state.money.toLocaleString('id-ID')}`;
   const body = document.getElementById('phoneBody');
 
   if (activePhoneTab === 'pay') {
@@ -978,6 +1325,17 @@ function renderPhoneApp() {
         </div>
       </div>
     `;
+  } else if (activePhoneTab === 'maps') {
+    body.innerHTML = `
+      <div class="app-card">
+        <b>🗺️ Peta Zona Kelurahan Rindang Jaya</b>
+        <div style="font-size:12px; color:#cbd5e1; line-height:1.6; margin-top:6px;">
+          • <b>Halaman Rumah:</b> Kebun 12 petak, Sumur Tua, &amp; Rumah Kontrakan. Gerbang kanan menuju <i>Pasar &amp; Gang Asri</i>.<br/>
+          • <b>Pasar &amp; Gang Asri:</b> Lapak Pasar Wulan Sari (tempat jual hasil kebun &amp; ikan), Pak RT Herman, &amp; Rumah Warga (tutup pukul <b>23.30</b>).<br/>
+          • <b>Dermaga Sungai:</b> Akses lewat jalan selatan dari Pasar &amp; Gang Asri. Spot memancing tanpa umpan.
+        </div>
+      </div>
+    `;
   } else if (activePhoneTab === 'weather') {
     const modClass = state.marketMod > 1 ? 'tag-up' : (state.marketMod < 1 ? 'tag-down' : 'tag-norm');
     body.innerHTML = `
@@ -985,16 +1343,14 @@ function renderPhoneApp() {
         <b>Prakiraan Cuaca Hari Ini (Tgl ${state.day})</b>
         <div style="font-size:16px; margin-top:4px;">${state.weather.label}</div>
         <div style="font-size:11.5px; color:#94a3b8; margin-top:4px;">
-          ${state.weather.rain ? "Hujan menyiram kebun secara otomatis hari ini!" : "Cuaca kering — jangan lupa siram tanaman dengan air sumur."}
+          ${state.weather.rain ? "Hujan menyiram kebun secara otomatis hari ini!" : "Cuaca kering — siram tanaman dengan air sumur."}
         </div>
       </div>
       <div class="app-card">
         <b>Fluktuasi Harga Pasar Mingguan (Reset Tiap Senin)</b>
         <div class="${modClass}" style="font-size:14px; margin:4px 0;">${state.marketLabel}</div>
         <div style="font-size:11.5px; color:#cbd5e1;">
-          • Cabai Rawit: Jual Rp ${Math.round(CROPS_DB.cabai.baseSell * state.marketMod).toLocaleString('id-ID')}<br/>
-          • Bayam Segar: Jual Rp ${Math.round(CROPS_DB.bayam.baseSell * state.marketMod).toLocaleString('id-ID')}<br/>
-          • Tomat Merah: Jual Rp ${Math.round(CROPS_DB.tomat.baseSell * state.marketMod).toLocaleString('id-ID')}
+          Bawa hasil panen &amp; ikan ke <b>Lapak Pasar Rindang</b> untuk menjualnya langsung.
         </div>
       </div>
     `;
@@ -1013,7 +1369,7 @@ function renderPhoneApp() {
       <div class="app-card app-row" style="border-color:${isStorm ? '#f59e0b' : '#334155'};">
         <div>
           <b>⚡ Jastip Kilat Simpang Macet</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Muncul saat Hujan Badai / Macet Total (+Rp 140.000, -30 Stamina, +2 Jam).</div>
+          <div style="font-size:11.5px; color:#94a3b8;">Muncul saat Hujan Badai (+Rp 140.000, -30 Stamina, +2 Jam).</div>
         </div>
         <button class="btn btn-success btn-sm" ${!isStorm ? 'disabled' : ''} onclick="doJastipKilat()">
           ${isStorm ? 'Ambil Jastip!' : 'Menunggu Macet'}
@@ -1024,46 +1380,24 @@ function renderPhoneApp() {
     body.innerHTML = `
       <div class="app-card app-row">
         <div>
-          <b>🌶️ Bibit Cabai Rawit (Panen 2 Hari)</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Harga minggu ini: Rp ${Math.round(CROPS_DB.cabai.seedCost * state.marketMod).toLocaleString('id-ID')}</div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="buySeed('cabai')">Beli 1</button>
-      </div>
-      <div class="app-card app-row">
-        <div>
-          <b>🥬 Bibit Bayam Segar (Panen 1 Hari)</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Harga minggu ini: Rp ${Math.round(CROPS_DB.bayam.seedCost * state.marketMod).toLocaleString('id-ID')}</div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="buySeed('bayam')">Beli 1</button>
-      </div>
-      <div class="app-card app-row">
-        <div>
-          <b>🍅 Bibit Tomat Merah (Panen 3 Hari)</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Harga minggu ini: Rp ${Math.round(CROPS_DB.tomat.seedCost * state.marketMod).toLocaleString('id-ID')}</div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="buySeed('tomat')">Beli 1</button>
-      </div>
-      <div class="app-card app-row">
-        <div>
           <b>🍛 Nasi Bungkus &amp; Es Teh Warung Bu Siti</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Pulihkan +45 Stamina langsung (Rp 18.000).</div>
+          <div style="font-size:11.5px; color:#94a3b8;">Pesan antar cepat pulihkan +45 Stamina (Rp 18.000).</div>
         </div>
-        <button class="btn btn-success btn-sm" onclick="buyFood()">Beli &amp; Makan</button>
+        <button class="btn btn-success btn-sm" onclick="buyFood()">Pesan &amp; Makan</button>
+      </div>
+      <div class="app-card">
+        <div style="font-size:11.5px; color:#cbd5e1;">
+          💡 Untuk membeli bibit sayur dan menjual hasil kebun/ikan, kunjungi <b>Lapak Pasar Rindang</b> di area Pasar &amp; Gang Asri!
+        </div>
       </div>
     `;
   }
 }
 
 function payRent(amount) {
-  if (state.rentDue <= 0) {
-    showToast("Tagihan sewa saat ini sudah lunas!");
-    return;
-  }
+  if (state.rentDue <= 0) { showToast("Tagihan sewa sudah lunas!"); return; }
   const payAmt = Math.min(amount, state.rentDue);
-  if (state.money < payAmt) {
-    showToast("Saldo kas tidak mencukupi!");
-    return;
-  }
+  if (state.money < payAmt) { showToast("Saldo kas tidak mencukupi!"); return; }
   state.money -= payAmt;
   state.rentDue -= payAmt;
   if (state.rentDue === 0) state.rentArrearsMonths = 0;
@@ -1075,63 +1409,33 @@ function payRent(amount) {
 
 function doDailyShift() {
   if (state.workedToday) return;
-  if (state.stamina < 35) {
-    showToast("Stamina tidak cukup untuk shift kerja (butuh 35)!");
-    return;
-  }
+  if (state.stamina < 35) { showToast("Stamina tidak cukup (butuh 35)!"); return; }
   state.stamina -= 35;
   state.minutes += 240;
   state.money += 95000;
   state.workedToday = true;
   playTone(780, 0.12);
   showToast("Shift kerja selesai! Gaji +Rp 95.000.");
-  if (state.minutes >= 26 * 60) {
-    passOutAtNight();
-    return;
-  }
+  if (state.minutes >= 26 * 60) { passOutAtNight(); return; }
   renderPhoneApp();
   updateHUD();
 }
 
 function doJastipKilat() {
-  if (state.stamina < 30) {
-    showToast("Stamina tidak cukup untuk menerobos macet!");
-    return;
-  }
+  if (state.stamina < 30) { showToast("Stamina tidak cukup!"); return; }
   state.stamina -= 30;
   state.minutes += 120;
   state.money += 140000;
   playTone(860, 0.14);
   showToast("Jastip Kilat berhasil menembus macet! +Rp 140.000.");
-  if (state.minutes >= 26 * 60) {
-    passOutAtNight();
-    return;
-  }
-  renderPhoneApp();
-  updateHUD();
-}
-
-function buySeed(key) {
-  const cost = Math.round(CROPS_DB[key].seedCost * state.marketMod);
-  if (state.money < cost) {
-    showToast("Uang tidak cukup untuk membeli bibit!");
-    return;
-  }
-  state.money -= cost;
-  state.seeds[key] += 1;
-  playTone(640, 0.08);
-  showToast(`Membeli 1 bibit ${CROPS_DB[key].name}.`);
+  if (state.minutes >= 26 * 60) { passOutAtNight(); return; }
   renderPhoneApp();
   updateHUD();
 }
 
 function buyFood() {
-  const cost = 18000;
-  if (state.money < cost) {
-    showToast("Uang tidak cukup!");
-    return;
-  }
-  state.money -= cost;
+  if (state.money < 18000) { showToast("Uang tidak cukup!"); return; }
+  state.money -= 18000;
   state.stamina = Math.min(state.maxStamina, state.stamina + 45);
   playTone(700, 0.1);
   showToast("Makan siang selesai! +45 Stamina.");
@@ -1147,12 +1451,12 @@ function formatTime(totalMins) {
 }
 
 function getDayName(day) {
-  const names = ["Ming", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-  return names[day % 7];
+  return ["Ming", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"][day % 7];
 }
 
 function updateHUD() {
   if (!state) return;
+  document.getElementById('hudLocation').textContent = MAP_NAMES[state.currentMap] || "📍 Kelurahan";
   document.getElementById('hudDate').textContent = `Thn ${state.year} • Bln ${state.month} • Tgl ${state.day} (${getDayName(state.day)})`;
   document.getElementById('hudTime').textContent = `⏰ ${formatTime(state.minutes)}`;
   document.getElementById('hudWeather').textContent = state.weather.label;
@@ -1163,6 +1467,8 @@ function updateHUD() {
   document.getElementById('cntCabai').textContent = state.seeds.cabai;
   document.getElementById('cntBayam').textContent = state.seeds.bayam;
   document.getElementById('cntTomat').textContent = state.seeds.tomat;
+
+  document.getElementById('seedSelector').style.display = state.currentMap === 'yard' ? 'flex' : 'none';
 
   const target = getNearbyTarget();
   document.getElementById('actionBtn').textContent = target ? target.label : "Aksi";
@@ -1190,10 +1496,7 @@ function handleJoyMove(clientX, clientY) {
   let vy = clientY - cy;
   const maxR = 38;
   const len = Math.hypot(vx, vy);
-  if (len > maxR) {
-    vx = (vx / len) * maxR;
-    vy = (vy / len) * maxR;
-  }
+  if (len > maxR) { vx = (vx / len) * maxR; vy = (vy / len) * maxR; }
   joyKnob.style.transform = `translate(${vx}px, ${vy}px)`;
   joy.dx = vx / maxR;
   joy.dy = vy / maxR;
@@ -1224,7 +1527,7 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
-// --- RENDER LOOP (LOW-POLY TOP-DOWN / 2.5D LANDSCAPE WORLD) ---
+// --- RENDER LOOP ---
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -1243,19 +1546,26 @@ function gameLoop(now) {
   lastTime = now;
 
   if (state && !isPaused) {
-    // 1 minute in-game = 1 second real time
     timeAccumulator += dt;
     if (timeAccumulator >= 1.0) {
       const addMins = Math.floor(timeAccumulator);
       timeAccumulator -= addMins;
       state.minutes += addMins;
-      if (state.minutes >= 26 * 60) {
-        passOutAtNight();
+
+      // Auto-kick from villager house at 23:30
+      if (state.currentMap === 'rt_house') {
+        const hr = Math.floor(state.minutes / 60);
+        const min = Math.floor(state.minutes % 60);
+        if ((hr === 23 && min >= 30) || hr >= 24) {
+          showToast("Sudah pukul 23.30 malam! Pak RT memintamu pulang beristirahat.");
+          switchMap('market', 515, 185);
+        }
       }
+
+      if (state.minutes >= 26 * 60) passOutAtNight();
       updateHUD();
     }
 
-    // Player movement
     let mx = joy.dx;
     let my = joy.dy;
     if (keys['w'] || keys['arrowup']) my -= 1;
@@ -1265,8 +1575,8 @@ function gameLoop(now) {
     const mLen = Math.hypot(mx, my);
     if (mLen > 1) { mx /= mLen; my /= mLen; }
 
-    state.player.x = Math.max(70, Math.min(590, state.player.x + mx * state.player.speed * dt));
-    state.player.y = Math.max(150, Math.min(410, state.player.y + my * state.player.speed * dt));
+    state.player.x = Math.max(60, Math.min(620, state.player.x + mx * state.player.speed * dt));
+    state.player.y = Math.max(95, Math.min(405, state.player.y + my * state.player.speed * dt));
     updateHUD();
   }
 
@@ -1274,82 +1584,172 @@ function gameLoop(now) {
   requestAnimationFrame(gameLoop);
 }
 
+function drawPortalSign(x, y, text) {
+  ctx.fillStyle = "rgba(245, 158, 11, 0.9)";
+  ctx.beginPath();
+  ctx.roundRect(x - 58, y - 14, 116, 28, 8);
+  ctx.fill();
+  ctx.strokeStyle = "#fef3c7";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 10.5px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(text, x, y + 4);
+  ctx.textAlign = "left";
+}
+
 function drawWorld() {
   const w = canvas.width;
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
 
-  // Background grass
-  ctx.fillStyle = "#166534";
+  const map = state ? state.currentMap : "yard";
+  ctx.fillStyle = map === "rt_house" ? "#1e293b" : "#166534";
   ctx.fillRect(0, 0, w, h);
 
   ctx.save();
-  // Scale virtual 680x440 world to fit landscape screen nicely
   const scale = Math.min(w / 680, h / 440);
   const offsetX = (w - 680 * scale) / 2;
   const offsetY = (h - 440 * scale) / 2;
   ctx.translate(offsetX, offsetY);
   ctx.scale(scale, scale);
 
-  // Yard fence & dirt path
-  ctx.fillStyle = "#15803d";
-  ctx.fillRect(45, 70, 590, 355);
-  ctx.strokeStyle = "#78350f";
-  ctx.lineWidth = 6;
-  ctx.strokeRect(45, 70, 590, 355);
+  if (map === "yard") {
+    // Yard ground & fence
+    ctx.fillStyle = "#15803d";
+    ctx.fillRect(45, 70, 590, 355);
+    ctx.strokeStyle = "#78350f";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(45, 70, 590, 355);
 
-  // Dirt path
-  ctx.fillStyle = "#a16207";
-  ctx.fillRect(120, 175, 430, 42);
+    // Dirt path leading right to exit gate
+    ctx.fillStyle = "#a16207";
+    ctx.fillRect(120, 185, 515, 42);
 
-  // Kontrakan House
-  ctx.fillStyle = "#fef3c7";
-  ctx.fillRect(75, 82, 145, 95);
-  ctx.fillStyle = "#b45309";
-  ctx.beginPath();
-  ctx.moveTo(65, 85); ctx.lineTo(147, 42); ctx.lineTo(230, 85); ctx.closePath(); ctx.fill();
-  // Door
-  ctx.fillStyle = "#451a03";
-  ctx.fillRect(132, 132, 28, 45);
-  ctx.fillStyle = "#fff";
-  ctx.font = "bold 11px sans-serif";
-  ctx.fillText("Kontrakan", 118, 115);
+    // Kontrakan House
+    ctx.fillStyle = "#fef3c7";
+    ctx.fillRect(75, 82, 145, 95);
+    ctx.fillStyle = "#b45309";
+    ctx.beginPath();
+    ctx.moveTo(65, 85); ctx.lineTo(147, 42); ctx.lineTo(230, 85); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#451a03";
+    ctx.fillRect(132, 132, 28, 45);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("Kontrakan", 118, 115);
 
-  // Sumur Tua (Well)
-  ctx.fillStyle = "#475569";
-  ctx.beginPath(); ctx.arc(WELL_POS.x, WELL_POS.y, 24, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#0284c7";
-  ctx.beginPath(); ctx.arc(WELL_POS.x, WELL_POS.y, 16, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#f8fafc";
-  ctx.fillText("Sumur", WELL_POS.x - 17, WELL_POS.y + 36);
+    // Sumur Tua
+    ctx.fillStyle = "#475569";
+    ctx.beginPath(); ctx.arc(115, 360, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0284c7";
+    ctx.beginPath(); ctx.arc(115, 360, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillText("Sumur", 98, 396);
 
-  // Shipping / Sell Box
-  ctx.fillStyle = "#d97706";
-  ctx.fillRect(SELL_BOX.x - 22, SELL_BOX.y - 18, 44, 36);
-  ctx.strokeStyle = "#fef3c7";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(SELL_BOX.x - 22, SELL_BOX.y - 18, 44, 36);
-  ctx.fillStyle = "#fff";
-  ctx.fillText("Kotak Jual", SELL_BOX.x - 26, SELL_BOX.y - 24);
+    // Exit Gate Sign to Market (East)
+    drawPortalSign(575, 206, "Pasar & Warga ➡️");
 
-  // Garden Plots
-  if (state) {
-    for (const p of state.plots) {
-      ctx.fillStyle = p.tilled ? (p.watered ? "#422006" : "#713f12") : "#14532d";
-      ctx.fillRect(p.x, p.y, 48, 48);
-      ctx.strokeStyle = "rgba(255,255,255,0.2)";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(p.x, p.y, 48, 48);
-
-      if (p.crop) {
-        const info = CROPS_DB[p.crop];
-        const ready = p.growth >= info.days;
-        ctx.font = ready ? "24px sans-serif" : "16px sans-serif";
-        ctx.fillText(ready ? info.icon : "🌱", p.x + 12, p.y + 32);
+    // Garden Plots
+    if (state) {
+      for (const p of state.plots) {
+        ctx.fillStyle = p.tilled ? (p.watered ? "#422006" : "#713f12") : "#14532d";
+        ctx.fillRect(p.x, p.y, 48, 48);
+        ctx.strokeStyle = "rgba(255,255,255,0.2)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(p.x, p.y, 48, 48);
+        if (p.crop) {
+          const info = CROPS_DB[p.crop];
+          const ready = p.growth >= info.days;
+          ctx.font = ready ? "24px sans-serif" : "16px sans-serif";
+          ctx.fillText(ready ? info.icon : "🌱", p.x + 12, p.y + 32);
+        }
       }
     }
+  } else if (map === "market") {
+    // Market & Gang Asri Ground
+    ctx.fillStyle = "#15803d";
+    ctx.fillRect(45, 70, 590, 355);
+    // Main Road & South Path to River
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(45, 190, 590, 56);
+    ctx.fillRect(310, 240, 60, 185);
 
-    // Player Character
+    // Lapak Pasar Wulan Sari
+    ctx.fillStyle = "#dc2626";
+    ctx.fillRect(145, 92, 135, 72);
+    ctx.fillStyle = "#fef3c7";
+    ctx.fillRect(150, 148, 125, 22);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("🏪 Lapak Pasar", 172, 122);
+
+    // Wulan Sari NPC
+    ctx.fillStyle = "#ec4899";
+    ctx.beginPath(); ctx.arc(210, 175, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fde68a";
+    ctx.beginPath(); ctx.arc(210, 165, 8, 0, Math.PI * 2); ctx.fill();
+
+    // Pak RT Herman House
+    ctx.fillStyle = "#e0f2fe";
+    ctx.fillRect(455, 82, 130, 82);
+    ctx.fillStyle = "#0369a1";
+    ctx.beginPath();
+    ctx.moveTo(445, 85); ctx.lineTo(520, 46); ctx.lineTo(595, 85); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(504, 124, 24, 40);
+    ctx.fillStyle = "#fff";
+    ctx.fillText("Rumah Pak RT", 482, 110);
+
+    // Pak RT Herman NPC
+    ctx.fillStyle = "#0284c7";
+    ctx.beginPath(); ctx.arc(445, 225, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fde68a";
+    ctx.beginPath(); ctx.arc(445, 214, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillText("Pak RT", 427, 200);
+
+    // Portals
+    drawPortalSign(105, 218, "⬅️ Rumah");
+    drawPortalSign(340, 395, "⬇️ Dermaga Sungai");
+  } else if (map === "rt_house") {
+    // Interior of Pak RT House
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(140, 95, 400, 300);
+    ctx.fillStyle = "#b45309";
+    ctx.fillRect(155, 110, 370, 270);
+
+    // Arsip Desk
+    ctx.fillStyle = "#451a03";
+    ctx.fillRect(285, 155, 110, 45);
+    ctx.fillStyle = "#fef3c7";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("📜 Meja Arsip RT", 295, 145);
+
+    drawPortalSign(340, 365, "🚪 Keluar Rumah");
+  } else if (map === "river") {
+    // Riverbank & Water
+    ctx.fillStyle = "#15803d";
+    ctx.fillRect(45, 70, 590, 210);
+    ctx.fillStyle = "#0284c7";
+    ctx.fillRect(45, 280, 590, 145);
+
+    // Wooden Pier
+    ctx.fillStyle = "#92400e";
+    ctx.fillRect(312, 220, 56, 115);
+    ctx.strokeStyle = "#fef3c7";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(312, 220, 56, 115);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("🎣 Ujung Dermaga (Mancing)", 272, 352);
+
+    drawPortalSign(340, 102, "⬆️ Ke Pasar & Warga");
+  }
+
+  // Draw Player
+  if (state) {
     const px = state.player.x;
     const py = state.player.y;
     ctx.fillStyle = "rgba(0,0,0,0.3)";
@@ -1360,13 +1760,15 @@ function drawWorld() {
     ctx.beginPath(); ctx.arc(px, py - 12, 9, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fff";
     ctx.font = "bold 10px sans-serif";
-    ctx.fillText(state.name, px - 16, py - 25);
+    ctx.textAlign = "center";
+    ctx.fillText(state.name, px, py - 25);
+    ctx.textAlign = "left";
   }
 
   ctx.restore();
 
-  // Day/Night & Rain Atmosphere Overlay
-  if (state) {
+  // Day/Night & Rain Overlay
+  if (state && map !== "rt_house") {
     const hr = state.minutes / 60;
     if (hr >= 18 || hr < 6) {
       ctx.fillStyle = hr >= 22 || hr < 5 ? "rgba(2, 6, 23, 0.52)" : "rgba(15, 23, 42, 0.28)";
