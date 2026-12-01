@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Anak Rantau" />
-<title>Anak Rantau Simulator — Prototipe Tahap 4 (Landscape)</title>
+<title>Anak Rantau Simulator — Prototipe Tahap 5 (Landscape)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   html, body {
@@ -307,7 +307,7 @@
   <div id="mainMenu" class="screen active">
     <div class="menu-container">
       <div class="menu-brand">
-        <div class="badge">PROTOTIPE TAHAP 4 • MINI-GAME PANEN KERANJANG &amp; BONUS X2 VIP/IKLAN</div>
+        <div class="badge">PROTOTIPE TAHAP 5 • ZONA LANJUTAN, ROSTER WARGA/KANDIDAT &amp; RINDANGCHAT</div>
         <h1>Anak Rantau <span>Simulator</span></h1>
         <p>
           Rasakan mini-game mencabut hasil panen ke keranjang, layar perolehan memancing &amp; berkebun lengkap dengan opsi <b>Bonus X2</b> (lewat Iklan atau 1-klik langsung bagi pelanggan <b>VIP</b>), serta pilihan mengambil hasil normal tanpa X2!
@@ -396,7 +396,7 @@
   <div id="guideScreen" class="screen" style="background:rgba(15,23,42,0.95);">
     <div class="card-panel">
       <div class="card-header">
-        <h2>Panduan Mekanik Prototipe Tahap 4</h2>
+        <h2>Panduan Mekanik Prototipe Tahap 5</h2>
         <button class="btn btn-secondary btn-sm" onclick="openScreen('mainMenu')">Kembali</button>
       </div>
       <ul style="padding-left:18px; font-size:12.5px; line-height:1.65; color:#e2e8f0;">
@@ -453,10 +453,12 @@
 
     <!-- Right Action & Seed Selector -->
     <div class="action-cluster">
-      <div class="seed-selector" id="seedSelector">
-        <div class="seed-chip active" data-seed="cabai" onclick="selectSeed('cabai')">🌶️ Cabai (<span id="cntCabai">2</span>)</div>
-        <div class="seed-chip" data-seed="bayam" onclick="selectSeed('bayam')">🥬 Bayam (<span id="cntBayam">2</span>)</div>
-        <div class="seed-chip" data-seed="tomat" onclick="selectSeed('tomat')">🍅 Tomat (<span id="cntTomat">1</span>)</div>
+      <div class="seed-selector" id="seedSelector" style="flex-wrap:wrap; max-width:340px; justify-content:flex-end;">
+        <div class="seed-chip active" data-seed="bayam" onclick="selectSeed('bayam')">🥬 Bayam (<span id="cntBayam">2</span>)</div>
+        <div class="seed-chip" data-seed="kangkung" onclick="selectSeed('kangkung')">🌿 Kangkung (<span id="cntKangkung">1</span>)</div>
+        <div class="seed-chip" data-seed="cabai" onclick="selectSeed('cabai')">🌶️ Cabai (<span id="cntCabai">1</span>)</div>
+        <div class="seed-chip" data-seed="tomat" onclick="selectSeed('tomat')">🍅 Tomat (<span id="cntTomat">0</span>)</div>
+        <div class="seed-chip" data-seed="melon" onclick="selectSeed('melon')">🍈 Melon (<span id="cntMelon">0</span>)</div>
       </div>
       <button id="actionBtn" onclick="triggerContextAction()">Aksi</button>
     </div>
@@ -589,6 +591,7 @@
         <div class="phone-tab active" data-tab="pay" onclick="switchPhoneTab('pay')">💳 RantauPay</div>
         <div class="phone-tab" data-tab="maps" onclick="switchPhoneTab('maps')">🗺️ RindangMaps</div>
         <div class="phone-tab" data-tab="weather" onclick="switchPhoneTab('weather')">🌦️ Cuaca &amp; Pasar</div>
+        <div class="phone-tab" data-tab="chat" onclick="switchPhoneTab('chat')">💬 RindangChat</div>
         <div class="phone-tab" data-tab="go" onclick="switchPhoneTab('go')">🛵 RantauGo</div>
         <div class="phone-tab" data-tab="mart" onclick="switchPhoneTab('mart')">🛒 RantauMart</div>
       </div>
@@ -650,37 +653,89 @@ window.addEventListener('load', () => {
 
 // --- DATABASES ---
 const CROPS_DB = {
-  cabai: { name: "Cabai Rawit", icon: "🌶️", seedCost: 20000, unitSell: 12500, yieldCount: 4, days: 2 },
-  bayam: { name: "Bayam Segar", icon: "🥬", seedCost: 12000, unitSell: 7500, yieldCount: 4, days: 1 },
-  tomat: { name: "Tomat Merah", icon: "🍅", seedCost: 28000, unitSell: 15000, yieldCount: 5, days: 3 }
+  bayam: {
+    name: "Bayam Segar",
+    icon: "🥬",
+    tier: "Biasa (1x Panen)",
+    seedCost: 6000,
+    unitSell: 3000,
+    yieldCount: 4,
+    days: 3,
+    regrowDays: 0,
+    maxHarvests: 1
+  },
+  kangkung: {
+    name: "Kangkung Potong",
+    icon: "🌿",
+    tier: "Menengah (Panen 3x)",
+    seedCost: 12000,
+    unitSell: 3500,
+    yieldCount: 4,
+    days: 4,
+    regrowDays: 2,
+    maxHarvests: 3
+  },
+  cabai: {
+    name: "Cabai Rawit",
+    icon: "🌶️",
+    tier: "Unggulan (Panen Terus)",
+    seedCost: 25000,
+    unitSell: 4500,
+    yieldCount: 4,
+    days: 6,
+    regrowDays: 3,
+    maxHarvests: 5
+  },
+  tomat: {
+    name: "Tomat Merah",
+    icon: "🍅",
+    tier: "Langka (Panen Terus)",
+    seedCost: 42000,
+    unitSell: 6500,
+    yieldCount: 5,
+    days: 8,
+    regrowDays: 3,
+    maxHarvests: 5
+  },
+  melon: {
+    name: "Melon Emas",
+    icon: "🍈",
+    tier: "Sangat Langka (1x Panen)",
+    seedCost: 75000,
+    unitSell: 32000,
+    yieldCount: 4,
+    days: 12,
+    regrowDays: 0,
+    maxHarvests: 1
+  }
 };
 
 const ROD_TIERS = {
   1: {
     name: "Joran Bambu Pemula (Lv. 1)",
-    upgradeCost: 180000,
-    sweetWidth: 22,
-    rates: { lele: 72, nila: 25, gurame: 3, patin: 0 }
+    upgradeCost: 350000,
+    sweetWidth: 20,
+    rates: { lele: 78, nila: 20, gurame: 2, patin: 0 }
   },
   2: {
     name: "Joran Fiber Sungai (Lv. 2)",
-    upgradeCost: 420000,
-    sweetWidth: 27,
-    rates: { lele: 48, nila: 34, gurame: 14, patin: 4 }
+    upgradeCost: 850000,
+    sweetWidth: 25,
+    rates: { lele: 52, nila: 34, gurame: 11, patin: 3 }
   },
   3: {
     name: "Joran Karbon Master (Lv. 3)",
     upgradeCost: 0,
-    sweetWidth: 32,
-    rates: { lele: 30, nila: 35, gurame: 23, patin: 12 }
+    sweetWidth: 30,
+    rates: { lele: 32, nila: 36, gurame: 22, patin: 10 }
   }
 };
 
 const FISH_DB = [
-  { id: "lele", name: "Ikan Lele Sungai", icon: "🐟", baseSell: 18000, rarity: "Umum" },
-  { id: "nila", name: "Ikan Nila Segar", icon: "🐠", baseSell: 32000, rarity: "Menengah" },
-  { id: "gurame", name: "Ikan Gurame Rindang", icon: "🐡", baseSell: 68000, rarity: "Langka (Butuh Joran Lv.2+)" },
-  { id: "patin", name: "Ikan Patin Emas", icon: "👑", baseSell: 135000, rarity: "Sangat Langka (Butuh Joran Lv.2/3)" }
+  { id: "lele", name: "Ikan Lele Sungai", icon: "🐟", baseSell: 7500, rarity: "Umum" },
+  { id: "nila", name: "Ikan Nila Segar", icon: "🐠", baseSell: 14000, rarity: "Menengah" },
+  { id: "gurame", name: "Ikan Gurame Rindang", icon: "🐡", baseSell: 32000, rarity: "Langka (Butuh Joran Lv.2+)" },
+  { id: "patin", name: "Ikan Patin Emas", icon: "👑", baseSell: 65000, rarity: "Sangat Langka (Butuh Joran Lv.2/3)" }
 ];
 
 const WEATHERS = [
@@ -694,8 +749,39 @@ const MAP_NAMES = {
   yard: "📍 Halaman Rumah",
   market: "📍 Pasar & Gang Asri",
   rt_house: "📍 Dalam Rumah Pak RT",
-  river: "📍 Dermaga Sungai"
+  river: "📍 Dermaga Sungai",
+  gang_malam: "📍 Gang Belakang / Malam"
 };
+
+const WARGA_10 = [
+  { id: "herman", name: "Pak RT Herman", role: "Ketua RT" },
+  { id: "wulan", name: "Bu Wulan Sari", role: "Lapak Sayur" },
+  { id: "siti", name: "Bu Siti", role: "Warung Makan" },
+  { id: "ujang", name: "Mang Ujang", role: "Tukang Kebun" },
+  { id: "toni", name: "Bang Toni", role: "Ojek & Kurir" },
+  { id: "ratna", name: "Mbak Ratna", role: "Penjahit" },
+  { id: "darman", name: "Pak Darman", role: "Penjaga Malam" },
+  { id: "ningsih", name: "Bu Ningsih", role: "Toko Kelontong" },
+  { id: "jaja", name: "Kang Jaja", role: "Bengkel Gang" },
+  { id: "yanti", name: "Teh Yanti", role: "Katering" }
+];
+
+const KANDIDAT_14 = [
+  { id: "vina", name: "Vina Maharani", tag: "Wild Card" },
+  { id: "damar", name: "Damar Kusuma", tag: "Wild Card" },
+  { id: "nadia", name: "Nadia Putri", tag: "Gang Asri" },
+  { id: "raka", name: "Raka Pratama", tag: "Gang Asri" },
+  { id: "ayu", name: "Ayu Lestari", tag: "Warung" },
+  { id: "bagas", name: "Bagas Aditya", tag: "Kebun" },
+  { id: "citra", name: "Citra Kirana", tag: "Guru Les" },
+  { id: "fajar", name: "Fajar Nugraha", tag: "Kurir" },
+  { id: "gita", name: "Gita Savitri", tag: "Klinik" },
+  { id: "hendra", name: "Hendra Wijaya", tag: "Teknisi" },
+  { id: "intan", name: "Intan Permata", tag: "Butik" },
+  { id: "kevin", name: "Kevin Mahendra", tag: "Kedai Kopi" },
+  { id: "laras", name: "Larasati Dewi", tag: "Perpustakaan" },
+  { id: "rizal", name: "Rizal Fahmi", tag: "Studio Foto" }
+];
 
 let state = null;
 let selectedGender = "Cowok";
@@ -715,7 +801,8 @@ function createFreshState(name, gender) {
         tilled: false,
         watered: false,
         crop: null,
-        growth: 0
+        growth: 0,
+        harvestCount: 0
       });
     }
   }
@@ -728,7 +815,7 @@ function createFreshState(name, gender) {
     month: 1,
     day: 1,
     minutes: 6 * 60,
-    money: 250000,
+    money: 150000,
     stamina: 100,
     maxStamina: 100,
     water: 5,
@@ -740,14 +827,19 @@ function createFreshState(name, gender) {
     weather: WEATHERS[0],
     marketMod: 1.0,
     marketLabel: "Normal (100%)",
-    selectedSeed: "cabai",
-    seeds: { cabai: 2, bayam: 2, tomat: 1 },
-    harvest: { cabai: 0, bayam: 0, tomat: 0 },
+    selectedSeed: "bayam",
+    seeds: { bayam: 2, kangkung: 1, cabai: 1, tomat: 0, melon: 0 },
+    harvest: { bayam: 0, kangkung: 0, cabai: 0, tomat: 0, melon: 0 },
     fishBag: { lele: 0, nila: 0, gurame: 0, patin: 0 },
-    giftsBag: { kopi_tubruk: 0 },
-    relPoints: { herman: 10, wulan: 10 },
-    talkedToday: { herman: false, wulan: false },
-    giftedToday: { herman: false, wulan: false },
+    giftsBag: { kopi_tubruk: 2 },
+    relPoints: (() => {
+      const obj = {};
+      [...WARGA_10, ...KANDIDAT_14].forEach(p => { obj[p.id] = p.id === 'herman' ? 15 : 5; });
+      return obj;
+    })(),
+    talkedToday: {},
+    giftedToday: {},
+    gossipCountToday: 0,
     workedToday: false,
     player: { x: 150, y: 245, speed: 165 },
     plots
@@ -818,7 +910,7 @@ function renderPrologue() {
   const btn = document.getElementById('proNextBtn');
   if (prologueStep === 0) {
     tag.textContent = "Adegan 1 — Stasiun / Terminal Subuh (Hujan Gerimis)";
-    txt.textContent = `Berbekal ijazah, satu koper usang, dan sisa tabungan Rp 250.000, ${state.name} meninggalkan kampung halaman menuju rumah kontrakan kecil di Kelurahan Rindang Jaya.`;
+    txt.textContent = `Berbekal ijazah, satu koper usang, dan sisa tabungan Rp 150.000, ${state.name} meninggalkan kampung halaman menuju rumah kontrakan kecil di Kelurahan Rindang Jaya.`;
     btn.textContent = "Lanjut Adegan 2 →";
   } else {
     tag.textContent = "Adegan 2 — Perkenalan Singkat dengan Pak RT Herman";
@@ -890,6 +982,13 @@ function loadSlot(slot) {
   const raw = localStorage.getItem(`ars_v4_slot_${slot}`);
   if (!raw) return;
   state = JSON.parse(raw);
+  if (!state.relPoints) state.relPoints = {};
+  if (!state.talkedToday) state.talkedToday = {};
+  if (!state.giftedToday) state.giftedToday = {};
+  if (!state.giftsBag) state.giftsBag = { kopi_tubruk: 2 };
+  [...WARGA_10, ...KANDIDAT_14].forEach(p => {
+    if (typeof state.relPoints[p.id] !== 'number') state.relPoints[p.id] = p.id === 'herman' ? 15 : 5;
+  });
   tryLockLandscape();
   enterGameWorld();
   showToast(`Slot ${slot} berhasil dimuat!`);
@@ -964,9 +1063,23 @@ function rollWeeklyMarket() {
 }
 
 // --- TIME, SLEEP & DAY ADVANCE ---
+function getCropStageLabel(plot, cInfo) {
+  const ratio = plot.growth / cInfo.days;
+  if (ratio >= 1) return "Siap Panen";
+  if (ratio >= 0.65) return "Berbunga / Rimba";
+  if (ratio >= 0.3) return "Tunas Muda";
+  if (plot.growth >= 1) return "Kecambah";
+  return "Benih Tertanam";
+}
+
 function advanceDay(wakeHour) {
   state.plots.forEach(p => {
-    if (p.crop && p.watered) p.growth += 1;
+    if (p.crop && p.watered) {
+      const cInfo = CROPS_DB[p.crop];
+      if (p.growth < cInfo.days) {
+        p.growth += 1;
+      }
+    }
     p.watered = false;
   });
 
@@ -997,8 +1110,9 @@ function advanceDay(wakeHour) {
   state.minutes = wakeHour * 60;
   state.stamina = state.maxStamina;
   state.workedToday = false;
-  state.talkedToday = { herman: false, wulan: false };
-  state.giftedToday = { herman: false, wulan: false };
+  state.talkedToday = {};
+  state.giftedToday = {};
+  state.gossipCountToday = 0;
   rollDailyWeather(false);
   localStorage.setItem('ars_v4_slot_1', JSON.stringify(state));
   updateHUD();
@@ -1084,16 +1198,24 @@ function getNearbyTarget() {
       const cropInfo = nearestPlot.crop ? CROPS_DB[nearestPlot.crop] : null;
       if (!nearestPlot.tilled) return { type: 'plot', plot: nearestPlot, label: '⛏️ Cangkul Tanah' };
       if (!nearestPlot.crop) return { type: 'plot', plot: nearestPlot, label: `🌱 Tanam ${CROPS_DB[state.selectedSeed].name}` };
-      if (nearestPlot.growth >= cropInfo.days) return { type: 'plot', plot: nearestPlot, label: `🧺 Cabut Panen ${cropInfo.name}` };
-      if (!nearestPlot.watered) return { type: 'plot', plot: nearestPlot, label: '💧 Siram Tanaman' };
-      return { type: 'plot', plot: nearestPlot, label: '🌿 Sudah Disiram' };
+      if (nearestPlot.growth >= cropInfo.days) {
+        const verb = cropInfo.regrowDays > 0 ? 'Petik' : 'Cabut';
+        return { type: 'plot', plot: nearestPlot, label: `🧺 ${verb} ${cropInfo.name}` };
+      }
+      if (!nearestPlot.watered) return { type: 'plot', plot: nearestPlot, label: `💧 Siram (${nearestPlot.growth}/${cropInfo.days} hr)` };
+      return { type: 'plot', plot: nearestPlot, label: `🌿 Tumbuh (${nearestPlot.growth}/${cropInfo.days} hr)` };
     }
   } else if (map === "market") {
     if (px <= 75 && py >= 175 && py <= 255) return { type: 'portal', to: 'yard', sx: 565, sy: 205, label: '⬅️ Ke Halaman Rumah' };
     if (py >= 385 && px >= 295 && px <= 385) return { type: 'portal', to: 'river', sx: 340, sy: 120, label: '⬇️ Ke Dermaga Sungai' };
+    if (px >= 585 && py >= 260 && py <= 355) return { type: 'portal', to: 'gang_malam', sx: 95, sy: 245, label: '🌙 Ke Gang Malam' };
     if (dist(px, py, 210, 175) < 55) return { type: 'market_stall', label: '🏪 Lapak Pasar & Upgrade' };
+    if (dist(px, py, 330, 155) < 48) return { type: 'gossip_circle', label: '🗣️ Ibu-Ibu Gosip Pagi' };
     if (dist(px, py, 445, 225) < 46) return { type: 'npc_herman', label: '🗣️ Pak RT Herman' };
     if (dist(px, py, 515, 165) < 46) return { type: 'rt_door', label: '🚪 Pintu Rumah Pak RT' };
+  } else if (map === "gang_malam") {
+    if (px <= 75 && py >= 195 && py <= 295) return { type: 'portal', to: 'market', sx: 565, sy: 300, label: '⬅️ Kembali ke Gang Asri' };
+    if (dist(px, py, 340, 235) < 55) return { type: 'night_mystery', label: '🕯️ Telusuri Jejak Malam' };
   } else if (map === "rt_house") {
     if (py >= 345 && px >= 295 && px <= 385) return { type: 'portal', to: 'market', sx: 515, sy: 185, label: '🚪 Keluar ke Gang Asri' };
     if (dist(px, py, 340, 185) < 55) return { type: 'rt_arsip', label: '📜 Baca Arsip Kelurahan' };
@@ -1143,15 +1265,18 @@ function triggerContextAction() {
       showToast("Tanah dicangkul. Bawa hasil panen ke Pasar untuk dijual!");
     } else if (!p.crop) {
       const sKey = state.selectedSeed;
-      if (state.seeds[sKey] <= 0) {
+      if ((state.seeds[sKey] || 0) <= 0) {
         showToast(`Bibit ${CROPS_DB[sKey].name} habis! Beli di Lapak Pasar.`);
         return;
       }
       state.seeds[sKey] -= 1;
       p.crop = sKey;
       p.growth = 0;
+      p.harvestCount = 0;
       playTone(540, 0.07);
-      showToast(`Menanam 1 bibit ${CROPS_DB[sKey].name}.`);
+      const cInfo = CROPS_DB[sKey];
+      const regrowMsg = cInfo.regrowDays > 0 ? `Bisa panen berulang tiap ${cInfo.regrowDays} hari!` : `Panen ${cInfo.days} hari.`;
+      showToast(`Menanam ${cInfo.name}. ${regrowMsg}`);
     } else {
       const cInfo = CROPS_DB[p.crop];
       if (p.growth >= cInfo.days) {
@@ -1168,9 +1293,9 @@ function triggerContextAction() {
         state.water -= 1;
         p.watered = true;
         playTone(660, 0.08);
-        showToast("Tanaman disiram!");
+        showToast(`Tanaman disiram! Fase tumbuh: ${getCropStageLabel(p, cInfo)} (${p.growth}/${cInfo.days} hari).`);
       } else {
-        showToast(`Tanaman tumbuh (${p.growth}/${cInfo.days} hari).`);
+        showToast(`${cInfo.name} • Fase ${getCropStageLabel(p, cInfo)} (${p.growth}/${cInfo.days} hari).`);
       }
     }
     updateHUD();
@@ -1179,6 +1304,20 @@ function triggerContextAction() {
 
   if (target.type === 'market_stall') {
     openMarketStall();
+    return;
+  }
+
+  if (target.type === 'gossip_circle') {
+    triggerMorningGossip();
+    return;
+  }
+
+  if (target.type === 'night_mystery') {
+    if (!consumeStamina(6)) return;
+    state.minutes += 20;
+    playTone(390, 0.12);
+    showToast("Lampu kuning berkedip: 'Saksi di Simpang Lama' mulai menampakkan petunjuk!");
+    updateHUD();
     return;
   }
 
@@ -1274,11 +1413,24 @@ function pluckSingleCrop(el) {
   document.getElementById('basketCounterText').textContent = `${harvestPluckedCount} / ${harvestTargetTotal} Terkumpul`;
 
   if (harvestPluckedCount >= harvestTargetTotal) {
-    const cropKey = activeHarvestPlot.crop;
+    const plot = activeHarvestPlot;
+    const cropKey = plot.crop;
+    const cInfo = CROPS_DB[cropKey];
     const qty = harvestTargetTotal;
-    activeHarvestPlot.crop = null;
-    activeHarvestPlot.growth = 0;
-    activeHarvestPlot.watered = false;
+    plot.harvestCount = (plot.harvestCount || 0) + 1;
+
+    if (cInfo.regrowDays > 0 && plot.harvestCount < cInfo.maxHarvests) {
+      // Tanaman produktif berulang (seperti Cabai, Kangkung, Tomat): pohon tetap hidup dan berbuah lagi
+      plot.growth = Math.max(1, cInfo.days - cInfo.regrowDays);
+      plot.watered = false;
+      showToast(`🌱 Pohon ${cInfo.name} tetap hidup! Siram agar berbuah lagi dalam ${cInfo.regrowDays} hari (Panen ke-${plot.harvestCount}/${cInfo.maxHarvests}).`);
+    } else {
+      // Tanaman 1x panen (Bayam, Melon Emas) atau sudah mencapai batas panen produktif
+      plot.crop = null;
+      plot.growth = 0;
+      plot.harvestCount = 0;
+      plot.watered = false;
+    }
     activeHarvestPlot = null;
 
     setTimeout(() => {
@@ -1487,12 +1639,34 @@ function renderMarketStall() {
       </div>
     </div>
     <div class="app-card">
-      <b>🌱 Beli Bibit (1 Bibit Hasilkan 4–5 Buah!) &amp; Oleh-Oleh Warga</b>
-      <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary btn-sm" onclick="buySeedMarket('cabai')">🌶️ Bibit Cabai (Rp ${Math.round(CROPS_DB.cabai.seedCost * state.marketMod).toLocaleString('id-ID')})</button>
-        <button class="btn btn-primary btn-sm" onclick="buySeedMarket('bayam')">🥬 Bibit Bayam (Rp ${Math.round(CROPS_DB.bayam.seedCost * state.marketMod).toLocaleString('id-ID')})</button>
-        <button class="btn btn-primary btn-sm" onclick="buySeedMarket('tomat')">🍅 Bibit Tomat (Rp ${Math.round(CROPS_DB.tomat.seedCost * state.marketMod).toLocaleString('id-ID')})</button>
-        <button class="btn btn-secondary btn-sm" onclick="buyKopiGift()">☕ Kopi Tubruk Kesukaan Pak RT (Rp 15.000 • Tas: ${state.giftsBag.kopi_tubruk})</button>
+      <b>🌱 Beli Bibit Tanaman &amp; Oleh-Oleh Warga</b>
+      <div style="font-size:11px; color:#94a3b8; margin-top:2px; margin-bottom:8px;">
+        Makin langka &amp; mahal bibitnya, makin lama masa tumbuhnya. Bibit produktif bisa dipanen berkali-kali tanpa tanam ulang!
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        ${Object.keys(CROPS_DB).map(k => {
+          const c = CROPS_DB[k];
+          const cost = Math.round(c.seedCost * state.marketMod);
+          const regrowTxt = c.regrowDays > 0 ? `Panen berulang tiap ${c.regrowDays} hr (maks ${c.maxHarvests}x)` : `1x panen`;
+          return `
+            <div class="app-row" style="background:#0f172a; padding:7px 10px; border-radius:8px; border:1px solid #334155;">
+              <div>
+                <b>${c.icon} ${c.name}</b> <span style="font-size:10.5px; color:#fbbf24;">[${c.tier}]</span>
+                <div style="font-size:10.5px; color:#94a3b8;">Tumbuh awal: <b>${c.days} hari</b> • ${regrowTxt} • Jual Rp ${c.unitSell.toLocaleString('id-ID')}/buah</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="buySeedMarket('${k}')">
+                Beli (Rp ${cost.toLocaleString('id-ID')})
+              </button>
+            </div>
+          `;
+        }).join('')}
+        <div class="app-row" style="background:#0f172a; padding:7px 10px; border-radius:8px; border:1px solid #334155; margin-top:2px;">
+          <div>
+            <b>☕ Kopi Tubruk Kesukaan Pak RT</b>
+            <div style="font-size:10.5px; color:#94a3b8;">Hadiah untuk menaikkan kedekatan Pak RT Herman (Di Tas: ${state.giftsBag.kopi_tubruk})</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="buyKopiGift()">Beli (Rp 15.000)</button>
+        </div>
       </div>
     </div>
   `;
@@ -1569,9 +1743,9 @@ function buySeedMarket(key) {
     return;
   }
   state.money -= cost;
-  state.seeds[key] += 1;
+  state.seeds[key] = (state.seeds[key] || 0) + 1;
   playTone(640, 0.08);
-  showToast(`Membeli 1 bibit ${CROPS_DB[key].name} (panen ${CROPS_DB[key].yieldCount} buah).`);
+  showToast(`Membeli 1 bibit ${CROPS_DB[key].name} (tumbuh ${CROPS_DB[key].days} hari).`);
   renderMarketStall();
   updateHUD();
 }
@@ -1880,7 +2054,7 @@ function renderPhoneApp() {
         <b>Fluktuasi Harga Pasar Mingguan (Reset Tiap Senin)</b>
         <div class="${modClass}" style="font-size:14px; margin:4px 0;">${state.marketLabel}</div>
         <div style="font-size:11.5px; color:#cbd5e1;">
-          Harga jual normal 1 panen Cabai (4 buah): <b>Rp 50.000</b> (atau <b>Rp 100.000</b> jika diklaim X2!).
+          Harga jual normal 1x petik Cabai (4 buah): <b>Rp 18.000</b> (atau <b>Rp 36.000</b> jika X2), dan pohonnya terus berbuah tiap 3 hari!
         </div>
       </div>
     `;
@@ -1890,7 +2064,7 @@ function renderPhoneApp() {
       <div class="app-card app-row">
         <div>
           <b>🛵 Kerja Shift Harian Kota</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Memakan waktu 4 jam &amp; 35 Stamina. Gaji Rp 95.000.</div>
+          <div style="font-size:11.5px; color:#94a3b8;">Memakan waktu 4 jam &amp; 40 Stamina. Gaji Rp 45.000.</div>
         </div>
         <button class="btn btn-primary btn-sm" ${state.workedToday ? 'disabled' : ''} onclick="doDailyShift()">
           ${state.workedToday ? 'Selesai Hari Ini' : 'Ambil Shift'}
@@ -1899,11 +2073,55 @@ function renderPhoneApp() {
       <div class="app-card app-row" style="border-color:${isStorm ? '#f59e0b' : '#334155'};">
         <div>
           <b>⚡ Jastip Kilat Simpang Macet</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Muncul saat Hujan Badai (+Rp 140.000, -30 Stamina, +2 Jam).</div>
+          <div style="font-size:11.5px; color:#94a3b8;">Muncul saat Hujan Badai (+Rp 70.000, -35 Stamina, +2 Jam).</div>
         </div>
         <button class="btn btn-success btn-sm" ${!isStorm ? 'disabled' : ''} onclick="doJastipKilat()">
           ${isStorm ? 'Ambil Jastip!' : 'Menunggu Macet'}
         </button>
+      </div>
+    `;
+  } else if (activePhoneTab === 'chat') {
+    const wargaHtml = WARGA_10.map(w => {
+      const pts = state.relPoints[w.id] || 0;
+      const rel = getRelLevel(pts);
+      return `
+        <div class="app-row" style="padding:6px 0; border-bottom:1px solid #334155;">
+          <div><b>${w.name}</b> <span style="color:#94a3b8; font-size:11px;">• ${w.role}</span></div>
+          <div style="font-size:11px; color:#fbbf24;">Lv.${rel.lv} (${pts} pts)</div>
+        </div>
+      `;
+    }).join('');
+
+    const kandidatHtml = KANDIDAT_14.map(k => {
+      const pts = state.relPoints[k.id] || 0;
+      const rel = getRelLevel(pts);
+      const canGift = !state.giftedToday[k.id] && (state.giftsBag.kopi_tubruk || 0) > 0;
+      return `
+        <div class="app-row" style="padding:6px 0; border-bottom:1px solid #334155;">
+          <div>
+            <b>${k.name}</b> <span style="color:#38bdf8; font-size:11px;">[${k.tag}]</span>
+            <div style="font-size:11px; color:#94a3b8;">Lv.${rel.lv} ${rel.title} (${pts} pts)</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-primary btn-sm" ${state.talkedToday[k.id] ? 'disabled' : ''} onclick="chatRosterPerson('${k.id}', '${k.name}')">
+              ${state.talkedToday[k.id] ? 'Disapa' : 'Sapa (+10)'}
+            </button>
+            <button class="btn btn-success btn-sm" ${!canGift ? 'disabled' : ''} onclick="giftRosterPerson('${k.id}', '${k.name}')">
+              Kado (+25)
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    body.innerHTML = `
+      <div class="app-card">
+        <b>💑 14 Kandidat Pasangan Rindang Jaya (Termasuk Wild Card)</b>
+        <div style="margin-top:6px;">${kandidatHtml}</div>
+      </div>
+      <div class="app-card">
+        <b>🏘️ 10 Warga Kelurahan Rindang Jaya</b>
+        <div style="margin-top:6px;">${wargaHtml}</div>
       </div>
     `;
   } else if (activePhoneTab === 'mart') {
@@ -1939,25 +2157,25 @@ function payRent(amount) {
 
 function doDailyShift() {
   if (state.workedToday) return;
-  if (state.stamina < 35) { showToast("Stamina tidak cukup (butuh 35)!"); return; }
-  state.stamina -= 35;
+  if (state.stamina < 40) { showToast("Stamina tidak cukup (butuh 40)!"); return; }
+  state.stamina -= 40;
   state.minutes += 240;
-  state.money += 95000;
+  state.money += 45000;
   state.workedToday = true;
   playTone(780, 0.12);
-  showToast("Shift kerja selesai! Gaji +Rp 95.000.");
+  showToast("Shift kerja selesai! Gaji +Rp 45.000.");
   if (state.minutes >= 26 * 60) { passOutAtNight(); return; }
   renderPhoneApp();
   updateHUD();
 }
 
 function doJastipKilat() {
-  if (state.stamina < 30) { showToast("Stamina tidak cukup!"); return; }
-  state.stamina -= 30;
+  if (state.stamina < 35) { showToast("Stamina tidak cukup (butuh 35)!"); return; }
+  state.stamina -= 35;
   state.minutes += 120;
-  state.money += 140000;
+  state.money += 70000;
   playTone(860, 0.14);
-  showToast("Jastip Kilat berhasil menembus macet! +Rp 140.000.");
+  showToast("Jastip Kilat berhasil menembus macet! +Rp 70.000.");
   if (state.minutes >= 26 * 60) { passOutAtNight(); return; }
   renderPhoneApp();
   updateHUD();
@@ -1995,9 +2213,11 @@ function updateHUD() {
   document.getElementById('staminaText').textContent = Math.round(state.stamina);
   document.getElementById('hudRod').textContent = `🎣 Joran Lv.${state.rodLevel}`;
   document.getElementById('hudWater').textContent = `💧 Air: ${state.water}/${state.maxWater}`;
-  document.getElementById('cntCabai').textContent = state.seeds.cabai;
-  document.getElementById('cntBayam').textContent = state.seeds.bayam;
-  document.getElementById('cntTomat').textContent = state.seeds.tomat;
+  document.getElementById('cntBayam').textContent = state.seeds.bayam || 0;
+  document.getElementById('cntKangkung').textContent = state.seeds.kangkung || 0;
+  document.getElementById('cntCabai').textContent = state.seeds.cabai || 0;
+  document.getElementById('cntTomat').textContent = state.seeds.tomat || 0;
+  document.getElementById('cntMelon').textContent = state.seeds.melon || 0;
 
   const vipBtn = document.getElementById('hudVipBtn');
   vipBtn.textContent = state.isVip ? "👑 VIP Aktif" : "👑 Non-VIP";
@@ -2116,7 +2336,47 @@ function gameLoop(now) {
   }
 
   drawWorld();
-  requestAnimationFrame(gameLoop);
+  function triggerMorningGossip() {
+  const hr = Math.floor(state.minutes / 60);
+  const min = Math.floor(state.minutes % 60);
+  const totalMins = hr * 60 + min;
+  if (totalMins < 6 * 60 || totalMins > 9 * 60 + 30) {
+    showToast("Ibu-Ibu Gosip Pagi hanya berkumpul pukul 06:00–09:30 di dekat Lapak!");
+    playTone(300, 0.08);
+    return;
+  }
+  state.minutes += 15;
+  state.gossipCountToday = (state.gossipCountToday || 0) + 1;
+  const tips = [
+    "Gosip Pagi: Wild Card Vina Maharani & Damar Kusuma sering terlihat di sekitar gang dan kedai sore hari.",
+    "Gosip Pagi: Saat cuaca badai atau jam sibuk, Jastip Kilat di RantauGo memberi pemasukan ekstra!",
+    "Gosip Pagi: Tagihan sewa baru terbit Tanggal 5 Bulan 2, jadi manfaatkan Bulan 1 untuk menabung & upgrade."
+  ];
+  playTone(680, 0.1);
+  showToast(tips[(state.gossipCountToday - 1) % tips.length]);
+  updateHUD();
+}
+
+function chatRosterPerson(id, name) {
+  if (state.talkedToday[id]) return;
+  state.talkedToday[id] = true;
+  state.relPoints[id] = Math.min(300, (state.relPoints[id] || 0) + 10);
+  playTone(640, 0.08);
+  showToast(`Mengobrol dengan ${name} (+10 Poin Kedekatan)!`);
+  renderPhoneApp();
+}
+
+function giftRosterPerson(id, name) {
+  if (state.giftedToday[id] || (state.giftsBag.kopi_tubruk || 0) <= 0) return;
+  state.giftsBag.kopi_tubruk -= 1;
+  state.giftedToday[id] = true;
+  state.relPoints[id] = Math.min(300, (state.relPoints[id] || 0) + 25);
+  playTone(760, 0.1);
+  showToast(`Memberi buah tangan ke ${name} (+25 Poin Kedekatan)!`);
+  renderPhoneApp();
+}
+
+requestAnimationFrame(gameLoop);
 }
 
 function drawPortalSign(x, y, text) {
@@ -2189,9 +2449,32 @@ function drawWorld() {
         ctx.strokeRect(p.x, p.y, 48, 48);
         if (p.crop) {
           const info = CROPS_DB[p.crop];
-          const ready = p.growth >= info.days;
-          ctx.font = ready ? "24px sans-serif" : "16px sans-serif";
-          ctx.fillText(ready ? info.icon : "🌱", p.x + 12, p.y + 32);
+          const ratio = Math.min(1, p.growth / info.days);
+          let stageIcon = "🌰";
+          let stageFont = "13px sans-serif";
+          if (ratio >= 1) {
+            stageIcon = info.icon;
+            stageFont = "23px sans-serif";
+          } else if (ratio >= 0.65) {
+            stageIcon = "🌳";
+            stageFont = "20px sans-serif";
+          } else if (ratio >= 0.3) {
+            stageIcon = "🌿";
+            stageFont = "17px sans-serif";
+          } else if (p.growth >= 1) {
+            stageIcon = "🌱";
+            stageFont = "15px sans-serif";
+          }
+          ctx.font = stageFont;
+          ctx.textAlign = "center";
+          ctx.fillText(stageIcon, p.x + 24, p.y + 30);
+          ctx.textAlign = "left";
+
+          // Bilah progres tumbuh ala Harvest Moon di bagian bawah petak
+          ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+          ctx.fillRect(p.x + 5, p.y + 39, 38, 5);
+          ctx.fillStyle = ratio >= 1 ? "#fbbf24" : "#4ade80";
+          ctx.fillRect(p.x + 5, p.y + 39, Math.round(38 * ratio), 5);
         }
       }
     }
@@ -2235,6 +2518,20 @@ function drawWorld() {
 
     drawPortalSign(105, 218, "⬅️ Rumah");
     drawPortalSign(340, 395, "⬇️ Dermaga Sungai");
+    drawPortalSign(575, 305, "Gang Malam ➡️");
+    ctx.fillStyle = "#f472b6";
+    ctx.beginPath(); ctx.arc(330, 155, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillText("🗣️ Gosip Pagi", 300, 138);
+  } else if (map === "gang_malam") {
+    ctx.fillStyle = "#1e1b4b";
+    ctx.fillRect(45, 70, 590, 355);
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath(); ctx.arc(340, 235, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("🕯️ Gang Lampu Kuning", 282, 205);
+    drawPortalSign(105, 245, "⬅️ Gang Asri");
   } else if (map === "rt_house") {
     ctx.fillStyle = "#78350f";
     ctx.fillRect(140, 95, 400, 300);
