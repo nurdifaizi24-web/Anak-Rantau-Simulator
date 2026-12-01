@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Anak Rantau" />
-<title>Anak Rantau Simulator — Prototipe Tahap 5 (Landscape)</title>
+<title>Anak Rantau Simulator — GDD Master v7 Lengkap (Landscape)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   html, body {
@@ -20,7 +20,6 @@
   }
   canvas#gameCanvas { display: block; width: 100%; height: 100%; }
 
-  /* Portrait Lock Warning Overlay */
   #portraitOverlay {
     display: none; position: fixed; inset: 0; z-index: 9999;
     background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(8px);
@@ -30,16 +29,9 @@
   @media screen and (orientation: portrait) and (max-width: 900px) {
     #portraitOverlay { display: flex; }
   }
-  .phone-rotate-icon {
-    font-size: 52px; margin-bottom: 14px;
-    animation: tiltPhone 1.8s ease-in-out infinite;
-  }
-  @keyframes tiltPhone {
-    0%, 100% { transform: rotate(0deg); }
-    50% { transform: rotate(-90deg); }
-  }
+  .phone-rotate-icon { font-size: 52px; margin-bottom: 14px; animation: tiltPhone 1.8s ease-in-out infinite; }
+  @keyframes tiltPhone { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-90deg); } }
 
-  /* Map Transition Fade Overlay */
   #mapTransitionOverlay {
     position: fixed; inset: 0; z-index: 50;
     background: #020617; color: #fbbf24;
@@ -48,7 +40,6 @@
   }
   #mapTransitionOverlay.active { opacity: 1; pointer-events: auto; }
 
-  /* Generic Overlays & Screens */
   .screen {
     position: absolute; inset: 0; display: none;
     flex-direction: column; justify-content: center; align-items: center;
@@ -56,51 +47,47 @@
   }
   .screen.active { display: flex; }
 
-  /* Main Menu */
-  #mainMenu {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #451a03 100%);
-  }
+  #mainMenu { background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #451a03 100%); }
   .menu-container {
-    width: 100%; max-width: 780px; display: flex; gap: 20px; align-items: center;
-    background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(251, 191, 36, 0.35);
-    border-radius: 18px; padding: 20px 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    width: 100%; max-width: 820px; display: flex; gap: 20px; align-items: center;
+    background: rgba(30, 41, 59, 0.88); border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 18px; padding: 20px 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.55);
   }
-  .menu-brand { flex: 1.2; }
+  .menu-brand { flex: 1.25; }
   .badge {
     display: inline-block; background: rgba(217, 119, 6, 0.25); color: #fbbf24;
-    border: 1px solid rgba(251, 191, 36, 0.4); font-size: 11px; font-weight: 700;
-    padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; letter-spacing: 0.5px;
+    border: 1px solid rgba(251, 191, 36, 0.4); font-size: 10.5px; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; letter-spacing: 0.4px;
   }
-  .menu-brand h1 { font-size: 28px; line-height: 1.15; color: #f8fafc; margin-bottom: 6px; }
+  .menu-brand h1 { font-size: 27px; line-height: 1.15; color: #f8fafc; margin-bottom: 6px; }
   .menu-brand h1 span { color: #f59e0b; }
-  .menu-brand p { font-size: 12.5px; color: #cbd5e1; line-height: 1.45; }
-  .menu-buttons { flex: 0.9; display: flex; flex-direction: column; gap: 9px; }
+  .menu-brand p { font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+  .menu-buttons { flex: 0.9; display: flex; flex-direction: column; gap: 8px; }
 
   .btn {
-    border: none; border-radius: 11px; padding: 10px 15px; font-size: 13px; font-weight: 700;
+    border: none; border-radius: 11px; padding: 9px 14px; font-size: 12.5px; font-weight: 700;
     cursor: pointer; transition: transform 0.1s, opacity 0.15s; text-align: center;
   }
   .btn:active { transform: scale(0.97); }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
   .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
   .btn-secondary { background: #334155; color: #f8fafc; border: 1px solid #475569; }
   .btn-danger { background: #dc2626; color: #fff; }
   .btn-success { background: #16a34a; color: #fff; }
   .btn-info { background: #0284c7; color: #fff; }
   .btn-vip { background: linear-gradient(135deg, #eab308, #ca8a04); color: #0f172a; border: 1px solid #fef08a; }
-  .btn-sm { padding: 7px 11px; font-size: 11.5px; border-radius: 8px; }
+  .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
 
-  /* Modal / Card Panels */
   .card-panel {
-    width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
+    width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto;
     background: #1e293b; border: 1px solid #475569; border-radius: 16px;
-    padding: 18px 22px; box-shadow: 0 20px 45px rgba(0,0,0,0.6);
+    padding: 16px 20px; box-shadow: 0 20px 45px rgba(0,0,0,0.65);
   }
   .card-header {
     display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 14px;
+    border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 12px;
   }
-  .card-header h2 { font-size: 17px; color: #fbbf24; }
+  .card-header h2 { font-size: 16px; color: #fbbf24; }
 
   .gender-row { display: flex; gap: 12px; margin: 10px 0 14px; }
   .gender-opt {
@@ -112,132 +99,120 @@
     width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #475569;
     background: #0f172a; color: #fff; font-size: 14px; margin-top: 6px;
   }
-
-  /* Save Slots */
   .slot-item {
     display: flex; justify-content: space-between; align-items: center;
     background: #0f172a; border: 1px solid #334155; border-radius: 10px;
     padding: 10px 14px; margin-bottom: 8px;
   }
 
-  /* Prologue Screen */
   #prologueScreen { background: #020617; }
   .prologue-box {
-    width: 100%; max-width: 720px; background: rgba(15, 23, 42, 0.92);
+    width: 100%; max-width: 740px; background: rgba(15, 23, 42, 0.94);
     border: 1px solid #d97706; border-radius: 16px; padding: 20px 24px;
   }
   .prologue-scene-tag { font-size: 11px; color: #fbbf24; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
-  .prologue-text { font-size: 14px; line-height: 1.6; color: #e2e8f0; min-height: 76px; margin-bottom: 14px; }
+  .prologue-text { font-size: 13.5px; line-height: 1.65; color: #e2e8f0; min-height: 82px; margin-bottom: 14px; }
 
-  /* HUD (In-Game Landscape) */
-  #hud {
-    position: absolute; inset: 0; pointer-events: none; display: none; z-index: 10;
-  }
+  #hud { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 10; }
   #hud.active { display: block; }
 
   .hud-top {
-    position: absolute; top: 10px; left: 14px; right: 14px;
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    position: absolute; top: 8px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
   }
-  .hud-pill-group { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
+  .hud-pill-group { display: flex; flex-wrap: wrap; gap: 5px; pointer-events: auto; max-width: 72%; }
   .hud-pill {
-    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.3);
-    border-radius: 10px; padding: 6px 10px; font-size: 11px; font-weight: 600;
-    backdrop-filter: blur(4px); display: flex; align-items: center; gap: 6px;
+    background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 9px; padding: 5px 8px; font-size: 10.5px; font-weight: 600;
+    backdrop-filter: blur(4px); display: flex; align-items: center; gap: 5px;
   }
-  .stamina-bar {
-    width: 68px; height: 8px; background: #334155; border-radius: 99px; overflow: hidden;
-  }
+  .stamina-bar { width: 58px; height: 7px; background: #334155; border-radius: 99px; overflow: hidden; }
   .stamina-fill { height: 100%; background: #22c55e; width: 100%; transition: width 0.2s; }
 
-  .hud-top-right { display: flex; gap: 6px; pointer-events: auto; }
+  .hud-top-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; pointer-events: auto; }
   .icon-btn {
-    background: rgba(15, 23, 42, 0.88); border: 1px solid #f59e0b; color: #fbbf24;
-    border-radius: 10px; padding: 7px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    background: rgba(15, 23, 42, 0.9); border: 1px solid #f59e0b; color: #fbbf24;
+    border-radius: 9px; padding: 6px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
   }
 
-  /* Toast Notification */
   #toast {
-    position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.94); border: 1px solid #fbbf24; color: #fef3c7;
-    padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    opacity: 0; transition: opacity 0.25s; pointer-events: none; white-space: nowrap; z-index: 25;
+    position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.95); border: 1px solid #fbbf24; color: #fef3c7;
+    padding: 6px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    opacity: 0; transition: opacity 0.25s; pointer-events: none; max-width: 90vw;
+    text-align: center; z-index: 25;
   }
   #toast.show { opacity: 1; }
 
-  /* Virtual Joystick & Action Buttons */
   #joystickZone {
-    position: absolute; bottom: 18px; left: 22px; width: 116px; height: 116px;
+    position: absolute; bottom: 16px; left: 20px; width: 112px; height: 112px;
     border-radius: 50%; background: rgba(15, 23, 42, 0.45);
     border: 2px solid rgba(255, 255, 255, 0.22); pointer-events: auto; touch-action: none;
   }
   #joystickKnob {
-    position: absolute; width: 46px; height: 46px; border-radius: 50%;
+    position: absolute; width: 44px; height: 44px; border-radius: 50%;
     background: rgba(245, 158, 11, 0.85); border: 2px solid #fff;
-    top: 33px; left: 33px; pointer-events: none;
+    top: 32px; left: 32px; pointer-events: none;
   }
 
   .action-cluster {
-    position: absolute; bottom: 18px; right: 22px;
-    display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: auto;
+    position: absolute; bottom: 16px; right: 20px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 7px; pointer-events: auto;
   }
   .seed-selector {
-    display: flex; gap: 5px; background: rgba(15, 23, 42, 0.85);
-    padding: 5px 8px; border-radius: 10px; border: 1px solid #334155; font-size: 11px;
+    display: flex; gap: 4px; background: rgba(15, 23, 42, 0.88);
+    padding: 4px 7px; border-radius: 10px; border: 1px solid #334155; font-size: 10.5px;
   }
   .seed-chip {
-    padding: 4px 8px; border-radius: 7px; background: #1e293b; color: #cbd5e1; cursor: pointer;
+    padding: 4px 7px; border-radius: 7px; background: #1e293b; color: #cbd5e1; cursor: pointer;
   }
   .seed-chip.active { background: #d97706; color: #0f172a; font-weight: 700; }
   #actionBtn {
-    min-width: 136px; height: 54px; padding: 0 14px; border-radius: 16px; border: 2px solid #fef3c7;
+    min-width: 142px; height: 52px; padding: 0 14px; border-radius: 15px; border: 2px solid #fef3c7;
     background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a;
-    font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.45);
   }
 
-  /* Generic Interactive Modal */
   .modal-backdrop {
-    position: absolute; inset: 0; background: rgba(2, 6, 23, 0.82);
-    display: none; justify-content: center; align-items: center; z-index: 30; padding: 14px;
+    position: absolute; inset: 0; background: rgba(2, 6, 23, 0.84);
+    display: none; justify-content: center; align-items: center; z-index: 30; padding: 12px;
   }
   .modal-backdrop.active { display: flex; }
 
   .phone-frame {
-    width: 100%; max-width: 680px; height: 86vh; background: #0f172a;
+    width: 100%; max-width: 740px; height: 88vh; background: #0f172a;
     border: 3px solid #475569; border-radius: 22px; display: flex; flex-direction: column;
     overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.75);
   }
   .phone-status {
-    background: #1e293b; padding: 8px 16px; display: flex; justify-content: space-between;
-    align-items: center; font-size: 12px; border-bottom: 1px solid #334155;
+    background: #1e293b; padding: 8px 14px; display: flex; justify-content: space-between;
+    align-items: center; font-size: 11.5px; border-bottom: 1px solid #334155;
   }
   .phone-tabs {
-    display: flex; background: #1e293b; border-bottom: 1px solid #334155;
+    display: flex; overflow-x: auto; background: #1e293b; border-bottom: 1px solid #334155;
   }
   .phone-tab {
-    flex: 1; padding: 9px 6px; text-align: center; font-size: 11px; font-weight: 700;
-    color: #94a3b8; cursor: pointer; border-bottom: 2px solid transparent;
+    flex: 1; min-width: 92px; padding: 8px 5px; text-align: center; font-size: 10.5px; font-weight: 700;
+    color: #94a3b8; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap;
   }
   .phone-tab.active { color: #fbbf24; border-bottom-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
-  .phone-body { flex: 1; overflow-y: auto; padding: 14px 16px; font-size: 12.5px; }
+  .phone-body { flex: 1; overflow-y: auto; padding: 12px 14px; font-size: 12px; }
 
   .app-card {
     background: #1e293b; border: 1px solid #334155; border-radius: 12px;
-    padding: 12px; margin-bottom: 10px;
+    padding: 11px; margin-bottom: 9px;
   }
   .app-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .tag-up { color: #4ade80; font-weight: 700; }
   .tag-down { color: #f87171; font-weight: 700; }
   .tag-norm { color: #fbbf24; font-weight: 700; }
 
-  /* Progress Bar for NPC Relationship */
   .rel-bar {
-    width: 100%; height: 10px; background: #0f172a; border: 1px solid #475569;
-    border-radius: 999px; overflow: hidden; margin: 6px 0;
+    width: 100%; height: 9px; background: #0f172a; border: 1px solid #475569;
+    border-radius: 999px; overflow: hidden; margin: 5px 0;
   }
   .rel-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #22c55e); transition: width 0.25s; }
 
-  /* Fishing Minigame Bar */
   .fish-track {
     position: relative; width: 100%; height: 28px; background: #0f172a;
     border: 2px solid #38bdf8; border-radius: 14px; overflow: hidden; margin: 14px 0;
@@ -251,19 +226,15 @@
     background: #fbbf24; box-shadow: 0 0 8px #f59e0b;
   }
 
-  /* Harvest Plucking Minigame Arena */
   .harvest-arena {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     background: #0f172a; border: 1px solid #334155; border-radius: 14px;
     padding: 14px; margin: 12px 0;
   }
-  .crop-slots-grid {
-    flex: 1.3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  }
+  .crop-slots-grid { flex: 1.3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .pluck-item {
     background: #14532d; border: 2px solid #22c55e; border-radius: 12px;
-    padding: 10px 6px; text-align: center; cursor: pointer;
-    transition: transform 0.12s, opacity 0.2s;
+    padding: 10px 6px; text-align: center; cursor: pointer; transition: transform 0.12s, opacity 0.2s;
   }
   .pluck-item:active { transform: scale(0.9); }
   .pluck-item.plucked {
@@ -276,14 +247,17 @@
   }
   .reward-showcase {
     background: linear-gradient(135deg, #0f172a, #1e293b);
-    border: 2px solid #fbbf24; border-radius: 14px; padding: 16px; margin: 12px 0;
+    border: 2px solid #fbbf24; border-radius: 14px; padding: 14px; margin: 10px 0;
     text-align: center;
+  }
+  .pill-tag {
+    display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 6px;
+    background: #334155; color: #e2e8f0; margin-left: 4px;
   }
 </style>
 </head>
 <body>
 <div id="app">
-  <!-- Portrait Warning -->
   <div id="portraitOverlay">
     <div class="phone-rotate-icon">📱</div>
     <h2 style="color:#fbbf24; margin-bottom:8px;">Putar Layar ke Mode Miring (Landscape)</h2>
@@ -293,31 +267,29 @@
     <button class="btn btn-primary" onclick="tryLockLandscape()">Coba Kunci Mode Miring</button>
   </div>
 
-  <!-- Map Transition Overlay -->
   <div id="mapTransitionOverlay">
     <div style="font-size:28px; margin-bottom:8px;">🚶🏽‍♂️</div>
     <div id="transitionTitle" style="font-size:17px; font-weight:800;">Menuju Area Baru...</div>
-    <div id="transitionSub" style="font-size:12px; color:#94a3b8; margin-top:4px;">Memuat wilayah Kelurahan Rindang Jaya</div>
+    <div id="transitionSub" style="font-size:12px; color:#94a3b8; margin-top:4px;">Jam in-game dijeda sejenak selama transisi area</div>
   </div>
 
-  <!-- Canvas World -->
   <canvas id="gameCanvas"></canvas>
 
   <!-- 1. MAIN MENU -->
   <div id="mainMenu" class="screen active">
     <div class="menu-container">
       <div class="menu-brand">
-        <div class="badge">PROTOTIPE TAHAP 5 • ZONA LANJUTAN, ROSTER WARGA/KANDIDAT &amp; RINDANGCHAT</div>
+        <div class="badge">GDD MASTER v7 LENGKAP • ENDLESS LIFE SIMULATION</div>
         <h1>Anak Rantau <span>Simulator</span></h1>
         <p>
-          Rasakan mini-game mencabut hasil panen ke keranjang, layar perolehan memancing &amp; berkebun lengkap dengan opsi <b>Bonus X2</b> (lewat Iklan atau 1-klik langsung bagi pelanggan <b>VIP</b>), serta pilihan mengambil hasil normal tanpa X2!
+          Simulasi kehidupan di <b>Kelurahan Rindang Jaya</b>: jelajahi seluruh area (Halaman, Dalam Rumah, Gang Asri &amp; Lapak Pasar, Dermaga Sungai, Gang Malam &amp; Simpang Macet), kenali <b>10 Warga + Secret Mission</b> dan <b>14 Kandidat Pasangan (termasuk Wild Card)</b>, siklus <b>4 Bulan × 30 Hari &amp; Event Ramadhan</b>, Upgrade Rumah 3x (pengerjaan 3 hari dengan tukang bangunan), 10 pilihan Pet, Dapur 5 Alat Masak Indonesia, Kulkas, serta aplikasi HP lengkap!
         </p>
       </div>
       <div class="menu-buttons">
         <button class="btn btn-primary" onclick="openScreen('newGameScreen')">Mulai Baru (New Game)</button>
         <button class="btn btn-secondary" onclick="openLoadScreen()">Muat Permainan (Load Game)</button>
         <button class="btn btn-secondary" onclick="openScreen('settingsScreen')">Pengaturan (Settings)</button>
-        <button class="btn btn-secondary" onclick="openScreen('guideScreen')">Panduan Mekanik Baru</button>
+        <button class="btn btn-secondary" onclick="openScreen('guideScreen')">Panduan GDD Master v7</button>
       </div>
     </div>
   </div>
@@ -334,12 +306,12 @@
         <div id="gCowok" class="gender-opt selected" onclick="selectGender('Cowok')">
           <div style="font-size:24px;">🧑🏽</div>
           <div style="font-weight:700; margin-top:4px;">Cowok</div>
-          <div style="font-size:11px; color:#94a3b8;">7 Kandidat Cewek</div>
+          <div style="font-size:11px; color:#94a3b8;">7 Kandidat Cewek (termasuk Vina Maharani)</div>
         </div>
         <div id="gCewek" class="gender-opt" onclick="selectGender('Cewek')">
           <div style="font-size:24px;">👩🏽</div>
           <div style="font-weight:700; margin-top:4px;">Cewek</div>
-          <div style="font-size:11px; color:#94a3b8;">7 Kandidat Cowok</div>
+          <div style="font-size:11px; color:#94a3b8;">7 Kandidat Cowok (termasuk Damar Kusuma)</div>
         </div>
       </div>
       <label style="font-size:12px; color:#cbd5e1; font-weight:700;">2. Ketik Nama Karaktermu:</label>
@@ -371,13 +343,13 @@
       <div class="app-card app-row">
         <div>
           <b>Efek Suara Sintesis Ringan</b>
-          <div style="font-size:11px; color:#94a3b8;">Suara aksi kebun, memancing &amp; pindah area.</div>
+          <div style="font-size:11px; color:#94a3b8;">Suara aksi kebun, memancing, memasak &amp; pindah area.</div>
         </div>
         <button id="soundToggleBtn" class="btn btn-primary btn-sm" onclick="toggleSound()">Aktif</button>
       </div>
       <div class="app-card app-row">
         <div>
-          <b>Partikel Cuaca (Hujan / Terik)</b>
+          <b>Partikel Cuaca (Hujan / Badai / Terik)</b>
           <div style="font-size:11px; color:#94a3b8;">Matikan jika ingin tampilan lebih ringan.</div>
         </div>
         <button id="weatherFxBtn" class="btn btn-primary btn-sm" onclick="toggleWeatherFx()">Aktif</button>
@@ -396,13 +368,15 @@
   <div id="guideScreen" class="screen" style="background:rgba(15,23,42,0.95);">
     <div class="card-panel">
       <div class="card-header">
-        <h2>Panduan Mekanik Prototipe Tahap 5</h2>
+        <h2>Panduan Lengkap GDD Master v7</h2>
         <button class="btn btn-secondary btn-sm" onclick="openScreen('mainMenu')">Kembali</button>
       </div>
-      <ul style="padding-left:18px; font-size:12.5px; line-height:1.65; color:#e2e8f0;">
-        <li><b>Mini-Game Cabut Panen ke Keranjang:</b> Saat tanaman siap panen, ketuk buah satu per satu untuk memasukkannya ke keranjang panen!</li>
-        <li><b>Layar Hasil Panen &amp; Tangkapan (Opsi X2 / Normal):</b> Baik selesai memanen maupun selesai memancing, muncul layar rincian hasil. Kamu bisa memilih <b>Gandakan X2</b> (menonton iklan singkat 5 detik, atau <b>langsung klik X2 tanpa iklan</b> jika berlangganan <b>VIP</b>) atau menekan <b>Ambil Hasil Normal (Tidak X2)</b>.</li>
-        <li><b>Status VIP:</b> Aktifkan langganan <b>VIP</b> kapan saja lewat ikon <b>👑 VIP</b> di HUD atas atau aplikasi <b>RantauPay</b> di HP untuk klaim X2 instan tanpa iklan!</li>
+      <ul style="padding-left:18px; font-size:12px; line-height:1.6; color:#e2e8f0;">
+        <li><b>Pindah Map &amp; Jam Bertamu:</b> Jelajahi Halaman Rumah, Dalam Rumah, Gang Asri &amp; Lapak Pasar, Rumah Pak RT, Dermaga Sungai, serta Gang Belakang/Malam. Rumah warga/kandidat hanya terbuka jika keakraban minimal Ramah (Lv.2) pada jam <b>06.00 – 23.29</b>.</li>
+        <li><b>Ibu-Ibu Gosip Pagi (06.00–09.30):</b> Hampiri kerumunan ibu-ibu dekat lapak sayur Wulan Sari tiap pagi untuk bocoran kesukaan kandidat, info cuaca/harga mingguan, dan petunjuk <i>secret mission</i>.</li>
+        <li><b>10 Warga &amp; 14 Kandidat:</b> Buka aplikasi <b>RindangChat</b> di HP untuk melihat profil lengkap, jadwal, kesukaan, hadiah, serta menjalankan <i>Secret Mission</i> berhadiah uang &amp; barang langka.</li>
+        <li><b>Rumah, 3x Upgrade (3 Hari Pengerjaan), Dapur &amp; Kulkas:</b> Masuk ke dalam rumah kontrakanmu untuk memakai Dapur (5 alat masak Indonesia), Kulkas (simpan makanan agar tak basi), Lemari, atau tidur. Beli &amp; upgrade rumah hingga 3x lewat <b>RantauMart</b>; selama 3 hari renovasi tampak tukang bangunan bekerja di halaman!</li>
+        <li><b>Kalender 4 Bulan × 30 Hari &amp; Event Ramadhan:</b> Bulan 1 Kemarau, Bulan 2 Pancaroba, Bulan 3 Ramadhan &amp; Idul Fitri (Ngabuburit/Jual Takjil, Sahur Keliling, Bukber, THR), Bulan 4 Hujan &amp; Pasar Malam.</li>
       </ul>
     </div>
   </div>
@@ -427,13 +401,13 @@
         <div class="hud-pill" id="hudDate">Thn 1 • Bln 1 • Tgl 1 (Sen)</div>
         <div class="hud-pill" id="hudTime">⏰ 06:00</div>
         <div class="hud-pill" id="hudWeather">☀️ Cerah</div>
-        <div class="hud-pill" id="hudMoney">💰 Rp 250.000</div>
+        <div class="hud-pill" id="hudMoney">💰 Rp 150.000</div>
         <div class="hud-pill">
           ⚡ <div class="stamina-bar"><div id="staminaFill" class="stamina-fill"></div></div>
           <span id="staminaText">100</span>
         </div>
+        <div class="hud-pill" id="hudWaterTool">💧 Gembor Lv.1 (5/5)</div>
         <div class="hud-pill" id="hudRod">🎣 Joran Lv.1</div>
-        <div class="hud-pill" id="hudWater">💧 Air: 5/5</div>
       </div>
       <div class="hud-top-right">
         <button class="icon-btn" id="hudBagBtn" onclick="openBagModal()">🎒 Tas</button>
@@ -446,49 +420,70 @@
 
     <div id="toast">Notifikasi</div>
 
-    <!-- Left Virtual Joystick -->
     <div id="joystickZone">
       <div id="joystickKnob"></div>
     </div>
 
-    <!-- Right Action & Seed Selector -->
     <div class="action-cluster">
-      <div class="seed-selector" id="seedSelector" style="flex-wrap:wrap; max-width:340px; justify-content:flex-end;">
+      <div class="seed-selector" id="seedSelector" style="flex-wrap:wrap; max-width:390px; justify-content:flex-end;">
         <div class="seed-chip active" data-seed="bayam" onclick="selectSeed('bayam')">🥬 Bayam (<span id="cntBayam">2</span>)</div>
         <div class="seed-chip" data-seed="kangkung" onclick="selectSeed('kangkung')">🌿 Kangkung (<span id="cntKangkung">1</span>)</div>
         <div class="seed-chip" data-seed="cabai" onclick="selectSeed('cabai')">🌶️ Cabai (<span id="cntCabai">1</span>)</div>
         <div class="seed-chip" data-seed="tomat" onclick="selectSeed('tomat')">🍅 Tomat (<span id="cntTomat">0</span>)</div>
         <div class="seed-chip" data-seed="melon" onclick="selectSeed('melon')">🍈 Melon (<span id="cntMelon">0</span>)</div>
+        <div class="seed-chip" data-seed="cabai_emas" onclick="selectSeed('cabai_emas')">✨ Cabai Emas (<span id="cntCabaiEmas">0</span>)</div>
       </div>
       <button id="actionBtn" onclick="triggerContextAction()">Aksi</button>
     </div>
   </div>
 
-  <!-- 8. HOUSE SLEEP MODAL -->
+  <!-- 8. BED / SLEEP MODAL -->
   <div id="houseModal" class="modal-backdrop">
-    <div class="card-panel" style="max-width:440px;">
+    <div class="card-panel" style="max-width:450px;">
       <div class="card-header">
-        <h2>🏠 Rumah Kontrakan</h2>
+        <h2>🛏️ Tempat Tidur &amp; Istirahat</h2>
         <button class="btn btn-secondary btn-sm" onclick="closeModal('houseModal')">Tutup</button>
       </div>
-      <p style="font-size:12.5px; color:#cbd5e1; margin-bottom:12px; line-height:1.5;">
-        Tidur ≤ 23.00 bangun pukul <b>06.00</b>. Tidur di atas 23.00 telat bangun pukul <b>09.00</b>.
+      <p style="font-size:12px; color:#cbd5e1; margin-bottom:12px; line-height:1.5;">
+        Tidur ≤ 23.00 bangun pukul <b>06.00</b>. Tidur di atas 23.00 telat bangun pukul <b>09.00</b>. Jika memelihara <b>Pet</b> dan mengelusnya sebelum tidur, stamina bangun tidur pulih ekstra!
       </p>
       <div style="display:flex; flex-direction:column; gap:8px;">
         <button class="btn btn-primary" onclick="sleepUntilMorning()">🛏️ Tidur Sampai Besok Pagi</button>
-        <button class="btn btn-secondary" onclick="powerNap()">☕ Istirahat Sebentar (+2 Jam, +25 Stamina)</button>
+        <button class="btn btn-secondary" onclick="powerNap()">☕ Istirahat Sebentar / Power Nap (+2 Jam, +25 ⚡)</button>
       </div>
     </div>
   </div>
 
   <!-- 8B. BAG / TAS MODAL -->
   <div id="bagModal" class="modal-backdrop">
-    <div class="card-panel" style="max-width:560px;">
+    <div class="card-panel" style="max-width:600px;">
       <div class="card-header">
-        <h2>🎒 Tas Perantau</h2>
+        <h2 id="bagModalTitle">🎒 Tas Perantau</h2>
         <button class="btn btn-secondary btn-sm" onclick="closeModal('bagModal')">Tutup</button>
       </div>
       <div id="bagModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 8C. KITCHEN / DAPUR 5 ALAT MASAK INDONESIA MODAL -->
+  <div id="kitchenModal" class="modal-backdrop">
+    <div class="card-panel" style="max-width:620px;">
+      <div class="card-header">
+        <h2>🍳 Dapur Rumah — 5 Alat Masak &amp; Resep Indonesia</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('kitchenModal')">Tutup</button>
+      </div>
+      <div id="kitchenModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 8D. FRIDGE & STORAGE MODAL -->
+  <div id="storageModal" class="modal-backdrop">
+    <div class="card-panel" style="max-width:580px;">
+      <div class="card-header">
+        <h2 id="storageModalTitle">❄️ Kulkas &amp; Lemari Penyimpanan</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('storageModal')">Tutup</button>
+      </div>
+      <div id="storageModalBody"></div>
     </div>
   </div>
 
@@ -513,7 +508,7 @@
     </div>
   </div>
 
-  <!-- 10. REWARD RESULT MODAL (FOR BOTH HARVEST & FISHING WITH X2 VIP / AD OR NORMAL) -->
+  <!-- 10. REWARD RESULT MODAL -->
   <div id="rewardModal" class="modal-backdrop">
     <div class="card-panel" style="max-width:470px; text-align:center;">
       <div class="card-header">
@@ -533,7 +528,7 @@
       </div>
       <div style="font-size:38px; margin:6px 0;">👑</div>
       <p style="font-size:12.5px; color:#e2e8f0; line-height:1.55; margin-bottom:14px;">
-        Dengan berlangganan <b>VIP Pass</b>, setiap kali selesai <b>memanen kebun</b> maupun <b>memancing ikan</b>, kamu tinggal langsung klik tombol <b>X2 Instan Tanpa Menonton Iklan</b>!
+        Dengan berlangganan <b>VIP Pass</b>, setiap kali selesai <b>memanen kebun</b> maupun <b>memancing ikan</b>, kamu tinggal langsung klik tombol <b>X2 Instan Tanpa Menonton Iklan</b>, plus klaim energi darurat instan!
       </p>
       <div id="vipStatusControl"></div>
     </div>
@@ -541,18 +536,18 @@
 
   <!-- 12. MARKET / LAPAK PASAR MODAL -->
   <div id="marketModal" class="modal-backdrop">
-    <div class="card-panel" style="max-width:580px;">
+    <div class="card-panel" style="max-width:620px;">
       <div class="card-header">
-        <h2>🏪 Lapak Pasar Rindang Jaya (Jual, Bibit &amp; Upgrade Joran)</h2>
+        <h2>🏪 Lapak Sayur Wulan Sari &amp; Pasar Rindang Jaya</h2>
         <button class="btn btn-secondary btn-sm" onclick="closeModal('marketModal')">Tutup</button>
       </div>
       <div id="marketModalBody"></div>
     </div>
   </div>
 
-  <!-- 13. NPC DIALOG & GIFTING MODAL -->
+  <!-- 13. NPC / CHARACTER INTERACTION MODAL -->
   <div id="npcModal" class="modal-backdrop">
-    <div class="card-panel" style="max-width:500px;">
+    <div class="card-panel" style="max-width:560px;">
       <div class="card-header">
         <h2 id="npcModalTitle">Warga Kelurahan</h2>
         <button class="btn btn-secondary btn-sm" onclick="closeModal('npcModal')">Tutup</button>
@@ -565,7 +560,7 @@
   <div id="fishingModal" class="modal-backdrop">
     <div class="card-panel" style="max-width:460px; text-align:center;">
       <div class="card-header">
-        <h2 id="fishingModalTitle">🎣 Memancing di Dermaga Sungai</h2>
+        <h2 id="fishingModalTitle">🎣 Memancing Tanpa Umpan</h2>
         <button class="btn btn-secondary btn-sm" onclick="cancelFishing()">Batal</button>
       </div>
       <p id="fishingRodRates" style="font-size:11.5px; color:#94a3b8; margin-bottom:6px;"></p>
@@ -580,7 +575,7 @@
     </div>
   </div>
 
-  <!-- 15. SMARTPHONE MODAL -->
+  <!-- 15. SMARTPHONE MODAL (7 APLIKASI LENGKAP SESUAI GDD v7) -->
   <div id="phoneModal" class="modal-backdrop">
     <div class="phone-frame">
       <div class="phone-status">
@@ -588,10 +583,11 @@
         <button class="btn btn-danger btn-sm" onclick="closeModal('phoneModal')">Tutup HP ✕</button>
       </div>
       <div class="phone-tabs">
-        <div class="phone-tab active" data-tab="pay" onclick="switchPhoneTab('pay')">💳 RantauPay</div>
+        <div class="phone-tab active" data-tab="chat" onclick="switchPhoneTab('chat')">💬 RindangChat</div>
+        <div class="phone-tab" data-tab="pay" onclick="switchPhoneTab('pay')">💳 RantauPay</div>
         <div class="phone-tab" data-tab="maps" onclick="switchPhoneTab('maps')">🗺️ RindangMaps</div>
-        <div class="phone-tab" data-tab="weather" onclick="switchPhoneTab('weather')">🌦️ Cuaca &amp; Pasar</div>
-        <div class="phone-tab" data-tab="chat" onclick="switchPhoneTab('chat')">💬 RindangChat</div>
+        <div class="phone-tab" data-tab="weather" onclick="switchPhoneTab('weather')">📅 Agenda &amp; Cuaca</div>
+        <div class="phone-tab" data-tab="saku" onclick="switchPhoneTab('saku')">📖 BukuSaku</div>
         <div class="phone-tab" data-tab="go" onclick="switchPhoneTab('go')">🛵 RantauGo</div>
         <div class="phone-tab" data-tab="mart" onclick="switchPhoneTab('mart')">🛒 RantauMart</div>
       </div>
@@ -632,7 +628,6 @@ function playTone(freq, duration = 0.08, type = 'triangle') {
   } catch (e) {}
 }
 
-// --- ORIENTATION LOCK ---
 function tryLockLandscape() {
   const el = document.documentElement;
   if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
@@ -651,142 +646,145 @@ window.addEventListener('load', () => {
   }
 });
 
-// --- DATABASES ---
+// =========================================================================
+// DATABASE LENGKAP SESUAI GDD MASTER v7
+// =========================================================================
+
 const CROPS_DB = {
-  bayam: {
-    name: "Bayam Segar",
-    icon: "🥬",
-    tier: "Biasa (1x Panen)",
-    seedCost: 6000,
-    unitSell: 3000,
-    yieldCount: 4,
-    days: 3,
-    regrowDays: 0,
-    maxHarvests: 1
-  },
-  kangkung: {
-    name: "Kangkung Potong",
-    icon: "🌿",
-    tier: "Menengah (Panen 3x)",
-    seedCost: 12000,
-    unitSell: 3500,
-    yieldCount: 4,
-    days: 4,
-    regrowDays: 2,
-    maxHarvests: 3
-  },
-  cabai: {
-    name: "Cabai Rawit",
-    icon: "🌶️",
-    tier: "Unggulan (Panen Terus)",
-    seedCost: 25000,
-    unitSell: 4500,
-    yieldCount: 4,
-    days: 6,
-    regrowDays: 3,
-    maxHarvests: 5
-  },
-  tomat: {
-    name: "Tomat Merah",
-    icon: "🍅",
-    tier: "Langka (Panen Terus)",
-    seedCost: 42000,
-    unitSell: 6500,
-    yieldCount: 5,
-    days: 8,
-    regrowDays: 3,
-    maxHarvests: 5
-  },
-  melon: {
-    name: "Melon Emas",
-    icon: "🍈",
-    tier: "Sangat Langka (1x Panen)",
-    seedCost: 75000,
-    unitSell: 32000,
-    yieldCount: 4,
-    days: 12,
-    regrowDays: 0,
-    maxHarvests: 1
-  }
+  bayam: { name: "Bayam Segar", icon: "🥬", tier: "Biasa (1x Panen)", seedCost: 6000, unitSell: 3000, yieldCount: 4, days: 3, regrowDays: 0, maxHarvests: 1 },
+  kangkung: { name: "Kangkung Potong", icon: "🌿", tier: "Menengah (Panen 3x)", seedCost: 12000, unitSell: 3500, yieldCount: 4, days: 4, regrowDays: 2, maxHarvests: 3 },
+  cabai: { name: "Cabai Rawit", icon: "🌶️", tier: "Unggulan (Panen Terus)", seedCost: 25000, unitSell: 4500, yieldCount: 4, days: 6, regrowDays: 3, maxHarvests: 5 },
+  tomat: { name: "Tomat Merah", icon: "🍅", tier: "Langka (Panen Terus)", seedCost: 42000, unitSell: 6500, yieldCount: 5, days: 8, regrowDays: 3, maxHarvests: 5 },
+  melon: { name: "Melon Emas", icon: "🍈", tier: "Sangat Langka (1x Panen)", seedCost: 75000, unitSell: 32000, yieldCount: 4, days: 12, regrowDays: 0, maxHarvests: 1 },
+  cabai_emas: { name: "Cabai Emas Rindang", icon: "✨", tier: "Benih Langka Mang Ujang", seedCost: 90000, unitSell: 45000, yieldCount: 5, days: 5, regrowDays: 2, maxHarvests: 6 }
 };
 
 const ROD_TIERS = {
-  1: {
-    name: "Joran Bambu Pemula (Lv. 1)",
-    upgradeCost: 350000,
-    sweetWidth: 20,
-    rates: { lele: 78, nila: 20, gurame: 2, patin: 0 }
-  },
-  2: {
-    name: "Joran Fiber Sungai (Lv. 2)",
-    upgradeCost: 850000,
-    sweetWidth: 25,
-    rates: { lele: 52, nila: 34, gurame: 11, patin: 3 }
-  },
-  3: {
-    name: "Joran Karbon Master (Lv. 3)",
-    upgradeCost: 0,
-    sweetWidth: 30,
-    rates: { lele: 32, nila: 36, gurame: 22, patin: 10 }
-  }
+  1: { name: "Joran Bambu Awal (Lv. 1)", upgradeCost: 350000, sweetWidth: 20, rates: { lele: 58, nila: 26, gabus: 10, ikan_mas: 4, gurame: 2, patin: 0 } },
+  2: { name: "Joran Serat Sungai (Lv. 2)", upgradeCost: 850000, sweetWidth: 25, rates: { lele: 35, nila: 28, gabus: 16, ikan_mas: 10, gurame: 8, patin: 3 } },
+  3: { name: "Joran Karbon Master (Lv. 3)", upgradeCost: 0, sweetWidth: 30, rates: { lele: 20, nila: 24, gabus: 18, ikan_mas: 14, gurame: 15, patin: 9 } }
 };
 
 const FISH_DB = [
   { id: "lele", name: "Ikan Lele Sungai", icon: "🐟", baseSell: 7500, rarity: "Umum" },
   { id: "nila", name: "Ikan Nila Segar", icon: "🐠", baseSell: 14000, rarity: "Menengah" },
-  { id: "gurame", name: "Ikan Gurame Rindang", icon: "🐡", baseSell: 32000, rarity: "Langka (Butuh Joran Lv.2+)" },
-  { id: "patin", name: "Ikan Patin Emas", icon: "👑", baseSell: 65000, rarity: "Sangat Langka (Butuh Joran Lv.2/3)" }
+  { id: "gabus", name: "Ikan Gabus Rawa", icon: "🐋", baseSell: 19000, rarity: "Menengah" },
+  { id: "ikan_mas", name: "Ikan Mas Rindang", icon: "🎏", baseSell: 25000, rarity: "Unggulan" },
+  { id: "gurame", name: "Ikan Gurame Rindang", icon: "🐡", baseSell: 34000, rarity: "Langka (Joran Lv.2+)" },
+  { id: "patin", name: "Ikan Patin Emas", icon: "👑", baseSell: 65000, rarity: "Sangat Langka (Joran Lv.2/3)" }
 ];
 
+const WATERING_TIERS = {
+  1: { name: "Gayung/Gembor Plastik (1 Petak)", maxWater: 5, radius: 0, cost: 0 },
+  2: { name: "Gembor Besi (3 Petak Sekaligus)", maxWater: 12, radius: 1, cost: 180000 },
+  3: { name: "Selang Semprot (Area 3×3 / 9 Petak)", maxWater: 25, radius: 2, cost: 450000 },
+  4: { name: "Sprinkler Otomatis (Siram Otomatis 06.00)", maxWater: 99, radius: 99, cost: 950000 }
+};
+
+const BAG_TIERS = {
+  1: { name: "Tas Ransel Kecil (8 Slot)", slots: 8, cost: 0 },
+  2: { name: "Tas Selempang Sedang (16 Slot)", slots: 16, cost: 220000 },
+  3: { name: "Tas Ransel Besar (24 Slot)", slots: 24, cost: 550000 }
+};
+
+const HOUSE_TIERS = {
+  0: { name: "Rumah Kontrakan (Sewa)", boxSlots: 20, fridgeSlots: 0, cost: 1200000, nextLabel: "Beli Hak Milik & Upgrade 1: Rumah Rindang Layak Huni" },
+  1: { name: "Upgrade 1: Rumah Rindang Layak Huni", boxSlots: 40, fridgeSlots: 24, cost: 2500000, nextLabel: "Upgrade 2: Rumah Keluarga Modern (Syarat Nikah)" },
+  2: { name: "Upgrade 2: Rumah Keluarga Modern", boxSlots: 60, fridgeSlots: 48, cost: 4800000, nextLabel: "Upgrade 3: Rumah Idaman Rindang Jaya (2 Kamar + Anak)" },
+  3: { name: "Upgrade 3 (Maks): Rumah Idaman Rindang Jaya", boxSlots: 80, fridgeSlots: 80, cost: 0, nextLabel: "Tingkat Maksimal" }
+};
+
+const COOKING_TOOLS = [
+  { id: 1, name: "1. Wajan Penggorengan", cost: 95000 },
+  { id: 2, name: "2. Panci Rebus/Kukus", cost: 140000 },
+  { id: 3, name: "3. Cobek & Ulekan", cost: 185000 },
+  { id: 4, name: "4. Talenan & Pisau Dapur", cost: 240000 },
+  { id: 5, name: "5. Panggangan / Kukusan Besar", cost: 350000 }
+];
+
+const RECIPES_DB = [
+  { id: "tumis_kangkung", name: "Tumis Kangkung Terasi", icon: "🥗", reqTools: 1, reqCrop: "kangkung", stamina: 45, sellPrice: 22000 },
+  { id: "sayur_bayam", name: "Sayur Bening Bayam", icon: "🍲", reqTools: 2, reqCrop: "bayam", stamina: 50, sellPrice: 24000 },
+  { id: "sambal_cabai", name: "Sambal Bajak & Lalapan", icon: "🌶️", reqTools: 3, reqCrop: "cabai", stamina: 60, sellPrice: 35000 },
+  { id: "nasi_goreng_spesial", name: "Nasi Goreng Kampung Komplit", icon: "🍛", reqTools: 4, reqCrop: "tomat", stamina: 75, sellPrice: 52000 },
+  { id: "tumpeng_pernikahan", name: "Resep Khusus Pernikahan (Tumpeng Rindang)", icon: "🎂", reqTools: 5, reqCrop: "melon", stamina: 100, sellPrice: 180000, isWeddingRecipe: true }
+];
+
+const PET_BREEDS = [
+  { id: "kucing_oren", name: "Kucing Kampung Oren", type: "Kucing", icon: "🐈" },
+  { id: "kucing_telon", name: "Kucing Belang Tiga / Telon", type: "Kucing", icon: "🐱" },
+  { id: "kucing_persia", name: "Kucing Persia", type: "Kucing", icon: "😺" },
+  { id: "kucing_anggora", name: "Kucing Anggora", type: "Kucing", icon: "😻" },
+  { id: "kucing_hitam", name: "Kucing Hitam / Malam", type: "Kucing", icon: "🐈‍⬛" },
+  { id: "anjing_kampung", name: "Anjing Kampung Lokal", type: "Anjing", icon: "🐕" },
+  { id: "golden", name: "Golden Retriever", type: "Anjing", icon: "🦮" },
+  { id: "husky", name: "Siberian Husky", type: "Anjing", icon: "🐺" },
+  { id: "pomeranian", name: "Pomeranian", type: "Anjing", icon: "🐶" },
+  { id: "doberman", name: "Doberman / Herder Penjaga", type: "Anjing", icon: "🐕‍🦺" }
+];
+
+const KANDIDAT_CEWEK = [
+  { id: "ayu", name: "Ayu Larasati", gender: "Cewek", origin: "Asal Kota", role: "Barista Kedai Kopi Simpang", desc: "Ceria, cepat bicara, terbiasa menghadapi pelanggan terburu-buru di jam sibuk.", fav: "Kopi gula aren hangat & roti bakar keju", favItem: "kopi_tubruk", wild: false },
+  { id: "wulan", name: "Wulan Sari", gender: "Cewek", origin: "Asal Desa", role: "Penjual Sayur & Kembang Pagi", desc: "Ramah, ulet, paling paham cara merawat tanah subur dan tanaman lokal.", fav: "Anggrek putih & singkong rebus", favItem: "bayam", wild: false },
+  { id: "nadia", name: "Nadia Prameswari", gender: "Cewek", origin: "Asal Kota", role: "Staf Arsip & Pengamat Malam", desc: "Tenang, teliti, suka mencatat kejadian ganjil di sekitar Rindang Jaya saat hari gelap.", fav: "Matcha latte & catatan buku tua", favItem: "kopi_tubruk", wild: false },
+  { id: "sinta", name: "Sinta Permata", gender: "Cewek", origin: "Perantau Senasib", role: "Kasir Minimarket Shift Malam", desc: "Mandiri, pekerja keras, sering berbagi tips hemat buat sesama anak rantau.", fav: "Nasi goreng abang-abang & minuman dingin", favItem: "tomat", wild: false },
+  { id: "citra", name: "Citra Kirana", gender: "Cewek", origin: "Asal Kota", role: "Penyiar Radio Lokal Sore–Malam", desc: "Puitis, peka terhadap perubahan suasana senja, sering menyiarkan cerita pendengar yang terjebak macet.", fav: "Martabak kacang cokelat & teh hangat", favItem: "melon", wild: false },
+  { id: "ratna", name: "Ratna Kumala", gender: "Cewek", origin: "Asal Pinggiran/Desa", role: "Penjaga Warung Makan & Perajin", desc: "Hangat, penuh perhatian, hafal seluk-beluk lorong lama di kelurahan.", fav: "Gorengan hangat & sambal terasi", favItem: "cabai", wild: false },
+  { id: "vina", name: "Vina Maharani (Wild Card)", gender: "Cewek", origin: "Wild Card / Kacau", role: "Buronan Keluarga Kaya & Penjudi Pasar Gelap", desc: "Penampilan sangat cantik, berambut panjang bergelombang, dan berbadan curvy/bohai mencolok dengan gaya berpakaian modis nan berani. Kabur karena menggelapkan aset keluarga dan meninggalkan utang pasar gelap; muncul sore menjelang malam dengan dua ponsel berdering, sulit ditebak, membawa misi uang berisiko tinggi sekaligus potensi masalah.", fav: "Kopi hitam pahit tanpa gula & korek api antik", favItem: "kopi_tubruk", wild: true }
+];
+
+const KANDIDAT_COWOK = [
+  { id: "bima", name: "Bima Aditya", gender: "Cowok", origin: "Asal Kota", role: "Kurir & Pengendara Motor Harian", desc: "Gesit, blak-blakan, hafal celah jalan saat macet parah menyerang.", fav: "Nasi uduk & kopi hitam", favItem: "kopi_tubruk", wild: false },
+  { id: "hendra", name: "Hendra Wijaya", gender: "Cowok", origin: "Asal Desa", role: "Petani Muda & Pengelola Kebun", desc: "Sabar, sederhana, lebih nyaman bekerja di alam terbuka daripada di ruang ber-AC.", fav: "Singkong keju & pisang goreng", favItem: "kangkung", wild: false },
+  { id: "dimas", name: "Dimas Pratama", gender: "Cowok", origin: "Asal Kota", role: "Arsitek / Pemugar Bangunan Tua", desc: "Pemikir, kalem, sering meneliti struktur rumah serta gang tua di Simpang Rindang.", fav: "Americano & donat kampung", favItem: "kopi_tubruk", wild: false },
+  { id: "rizky", name: "Rizky Mahendra", gender: "Cowok", origin: "Perantau Senasib", role: "Mekanik Bengkel Pinggir Jalan", desc: "Ceplas-ceplos tapi setia kawan, sering menolong kendaraan mogok saat hujan turun.", fav: "Gorengan hangat & es teh manis", favItem: "cabai", wild: false },
+  { id: "ardiansyah", name: "Ardiansyah Putra", gender: "Cowok", origin: "Asal Kota", role: "Pegawai Kantor & Penulis Cerita", desc: "Rapi, agak kaku di awal, pelan-pelan terbuka kalau diajak ngobrol santai saat senja.", fav: "Mie ayam & puding cokelat", favItem: "tomat", wild: false },
+  { id: "bagas", name: "Bagas Kurniawan", gender: "Cowok", origin: "Asal Desa", role: "Pedagang Hasil Kebun & Pemancing", desc: "Santai, humoris, pandai mencari peluang kecil di tengah kesibukan warga.", fav: "Ikan bakar & air kelapa muda", favItem: "nila", wild: false },
+  { id: "damar", name: "Damar Kusuma (Wild Card)", gender: "Cowok", origin: "Wild Card / Kacau", role: "Mantan Napi Penipuan & 'Dukun' Gadget Rongsokan", desc: "Penampilan sangat tampan dengan rahang tegas, tatapan dingin, dan badan berotot atletis (six-pack) yang sering terlihat di bengkel rongsokannya. Baru bebas dari kasus investasi bodong, merakit alat aneh dan menjual informasi rahasia; tahu jalan pintas macet dan petunjuk malam, namun sering meminta bantuan aneh yang menguras energi atau kas.", fav: "Mie instan pedas tengah malam & baterai bekas", favItem: "cabai", wild: true }
+];
+
+const ALL_KANDIDAT = [...KANDIDAT_CEWEK, ...KANDIDAT_COWOK];
+
+const WARGA_10 = [
+  { id: "herman", name: "Pak RT Herman", role: "Ketua RT & Penjaga Arsip", reqPts: 100, reqLvLabel: "Ramah (Lv. 2)", missionName: "Surat Tanah & Cap Lama", missionDesc: "Mencari dokumen arsip sebelum jadwal pendataan kelurahan.", rewardMoney: 80000, rewardItemId: "segel_arsip", rewardItemName: "Segel Arsip Rindang (Diskon sewa & buka sejarah kelurahan)" },
+  { id: "siti", name: "Bu Siti", role: "Pemilik Warung Nasi Simpang", reqPts: 100, reqLvLabel: "Ramah (Lv. 2)", missionName: "Bumbu Rahasia Subuh", missionDesc: "Ambil racikan segar & antar pesanan tetangga lansia.", rewardMoney: 120000, rewardItemId: "sambal_pusaka", rewardItemName: "Sambal Pusaka Bu Siti (Pulihkan +80 Energi)" },
+  { id: "ujang", name: "Mang Ujang", role: "Tukang Kebun & Penjaga Sumur", reqPts: 200, reqLvLabel: "Akrab (Lv. 3)", missionName: "Bibit Tahan Cuaca di Balik Sumur", missionDesc: "Rawat petak uji coba saat cuaca buruk.", rewardMoney: 60000, rewardItemId: "benih_cabai_emas", rewardItemName: "Benih Cabai Emas Rindang (Panen cepat & harga jual tinggi)" },
+  { id: "jali", name: "Bang Jali", role: "Juru Parkir Simpang Macet", reqPts: 100, reqLvLabel: "Ramah (Lv. 2)", missionName: "Jalur Tikus Jam Sibuk", missionDesc: "Antar paket mendesak menembus kemacetan tepat waktu.", rewardMoney: 180000, rewardItemId: "peluit_simpang", rewardItemName: "Peluit & Peta Celah Simpang (Hemat energi/waktu saat macet)" },
+  { id: "yanti", name: "Mbak Yanti", role: "Penjaga Toko Kelontong", reqPts: 200, reqLvLabel: "Akrab (Lv. 3)", missionName: "Kiriman Barang Tengah Malam", missionDesc: "Cek stok titipan yang datang saat toko tutup.", rewardMoney: 150000, rewardItemId: "kartu_member", rewardItemName: "Kartu Member Prioritas Toko (Diskon belanja 15%)" },
+  { id: "dedi", name: "Kang Dedi", role: "Tukang Servis Motor & Lampu", reqPts: 200, reqLvLabel: "Akrab (Lv. 3)", missionName: "Lampu Kuning yang Berkedip", missionDesc: "Ganti komponen lampu di gang gelap malam hari.", rewardMoney: 90000, rewardItemId: "senter_kuning", rewardItemName: "Senter Kuning Modifikasi (Menyingkap petunjuk rahasia di gang malam)" },
+  { id: "lastri", name: "Bu Lastri", role: "Penjahit & Perajin Kain", reqPts: 100, reqLvLabel: "Ramah (Lv. 2)", missionName: "Kain Sulam Sisa Acara Lama", missionDesc: "Selesaikan jahitan rahasia sebelum malam tiba.", rewardMoney: 140000, rewardItemId: "syal_sulam", rewardItemName: "Syal Sulam Rindang (Hadiah bernilai tinggi untuk kandidat)" },
+  { id: "darmawan", name: "Pak RW Darmawan", role: "Tokoh Senior Kelurahan", reqPts: 300, reqLvLabel: "Kepercayaan Tinggi (Lv. 4)", missionName: "Kunci Gudang Tua Belakang Balai", missionDesc: "Buka ruang lama setelah kumpul petunjuk malam.", rewardMoney: 150000, rewardItemId: "kunci_simpang_lama", rewardItemName: "Kunci & Buku Catatan Simpang Lama (Kunci lapisan misteri)" },
+  { id: "cak_gondrong", name: "Cak Gondrong", role: "Pengumpul Barang Bekas", reqPts: 200, reqLvLabel: "Akrab (Lv. 3)", missionName: "Benda Antik di Tumpukan Rongsokan", missionDesc: "Sortir barang langka sebelum tengkulak datang.", rewardMoney: 200000, rewardItemId: "korek_antik", rewardItemName: "Korek / Jam Saku Antik (Kesukaan Vina / event malam)" },
+  { id: "mbah_surip", name: "Mbah Surip", role: "Penjaga Perbatasan Sunyi", reqPts: 300, reqLvLabel: "Kepercayaan Tinggi (Lv. 4)", missionName: "Sesajen & Pesan Terakhir di Perbatasan", missionDesc: "Antar pesan di jam sunyi dengan tenang.", rewardMoney: 120000, rewardItemId: "liontin_malam", rewardItemName: "Jimat / Liontin Penenang Malam (Tahan penurunan energi di zona malam)" }
+];
+
+const MONTHS_INFO = {
+  1: { name: "Bulan 1: Kemarau / Awal Merantau", desc: "Cerah/terik; makanan di tas lebih cepat basi bila tidak masuk kulkas.", events: ["Tgl 1: Awal Tahun & Orientasi Warga", "Tgl 5: Jatuh Tempo Sewa Rumah", "Tgl 12: Kerja Bakti & Fogging Massal", "Tgl 24: Lomba Panen Cabai & Sayur Rindang"] },
+  2: { name: "Bulan 2: Pancaroba / Angin Senja", desc: "Berangin & hujan ringan; momen emas menjual masakan buatan sendiri.", events: ["Tgl 5: Jatuh Tempo Sewa Rumah", "Tgl 10: Bazar Kuliner & Pasar Kaget Simpang", "Tgl 18: Kunjungan Kolektor & Tengkulak Kota", "Tgl 27: Lomba Masak Nusantara Kelurahan"] },
+  3: { name: "Bulan 3: Ramadhan & Lebaran Ala Indonesia", desc: "Ngabuburit & Takjil Sore (16.00–18.00), Sahur Keliling (01.00–02.00), Bukber, & Idul Fitri Tgl 30.", events: ["Tgl 1–29: Ngabuburit Takjil (16.00–18.00) & Sahur Keliling (01.00–02.00)", "Tgl 5: Jatuh Tempo Sewa Rumah", "Tgl 30: Malam Takbiran & Hari Raya Idul Fitri (Silaturahmi Akbar & Amplop THR)"] },
+  4: { name: "Bulan 4: Bulan Hujan & Tutup Tahun", desc: "Curah hujan tinggi & kemacetan panjang; peluang Jastip Kilat meningkat.", events: ["Tgl 5: Jatuh Tempo Sewa Rumah", "Tgl 8: Festival Payung & Kopi Hangat Simpang", "Tgl 20: Peringatan Hari Jadi Kelurahan Rindang Jaya", "Tgl 30: Malam Pergantian Tahun & Pasar Malam Tahunan"] }
+};
+
 const WEATHERS = [
-  { id: "cerah", label: "☀️ Cerah Terik", rain: false },
-  { id: "berawan", label: "⛅ Berawan Sejuk", rain: false },
-  { id: "hujan", label: "🌧️ Hujan Gerimis", rain: true },
-  { id: "badai", label: "⛈️ Hujan Badai (Macet)", rain: true }
+  { id: "cerah", label: "☀️ Cerah Terik", rain: false, spoilMult: 2 },
+  { id: "berawan", label: "⛅ Berawan Sejuk", rain: false, spoilMult: 1 },
+  { id: "hujan", label: "🌧️ Hujan Gerimis", rain: true, spoilMult: 1 },
+  { id: "badai", label: "⛈️ Hujan Badai (Macet)", rain: true, spoilMult: 2 }
 ];
 
 const MAP_NAMES = {
   yard: "📍 Halaman Rumah",
+  player_house: "📍 Dalam Rumah Pemain",
   market: "📍 Pasar & Gang Asri",
   rt_house: "📍 Dalam Rumah Pak RT",
   river: "📍 Dermaga Sungai",
   gang_malam: "📍 Gang Belakang / Malam"
 };
 
-const WARGA_10 = [
-  { id: "herman", name: "Pak RT Herman", role: "Ketua RT" },
-  { id: "wulan", name: "Bu Wulan Sari", role: "Lapak Sayur" },
-  { id: "siti", name: "Bu Siti", role: "Warung Makan" },
-  { id: "ujang", name: "Mang Ujang", role: "Tukang Kebun" },
-  { id: "toni", name: "Bang Toni", role: "Ojek & Kurir" },
-  { id: "ratna", name: "Mbak Ratna", role: "Penjahit" },
-  { id: "darman", name: "Pak Darman", role: "Penjaga Malam" },
-  { id: "ningsih", name: "Bu Ningsih", role: "Toko Kelontong" },
-  { id: "jaja", name: "Kang Jaja", role: "Bengkel Gang" },
-  { id: "yanti", name: "Teh Yanti", role: "Katering" }
-];
-
-const KANDIDAT_14 = [
-  { id: "vina", name: "Vina Maharani", tag: "Wild Card" },
-  { id: "damar", name: "Damar Kusuma", tag: "Wild Card" },
-  { id: "nadia", name: "Nadia Putri", tag: "Gang Asri" },
-  { id: "raka", name: "Raka Pratama", tag: "Gang Asri" },
-  { id: "ayu", name: "Ayu Lestari", tag: "Warung" },
-  { id: "bagas", name: "Bagas Aditya", tag: "Kebun" },
-  { id: "citra", name: "Citra Kirana", tag: "Guru Les" },
-  { id: "fajar", name: "Fajar Nugraha", tag: "Kurir" },
-  { id: "gita", name: "Gita Savitri", tag: "Klinik" },
-  { id: "hendra", name: "Hendra Wijaya", tag: "Teknisi" },
-  { id: "intan", name: "Intan Permata", tag: "Butik" },
-  { id: "kevin", name: "Kevin Mahendra", tag: "Kedai Kopi" },
-  { id: "laras", name: "Larasati Dewi", tag: "Perpustakaan" },
-  { id: "rizal", name: "Rizal Fahmi", tag: "Studio Foto" }
-];
-
 let state = null;
 let selectedGender = "Cowok";
 let prologueStep = 0;
-let activePhoneTab = "pay";
+let activePhoneTab = "chat";
 let isPaused = true;
 let isTransitioning = false;
 
@@ -796,6 +794,8 @@ function createFreshState(name, gender) {
     for (let c = 0; c < 4; c++) {
       plots.push({
         id: r * 4 + c,
+        row: r,
+        col: c,
         x: 215 + c * 58,
         y: 225 + r * 58,
         tilled: false,
@@ -806,6 +806,9 @@ function createFreshState(name, gender) {
       });
     }
   }
+  const relPoints = {};
+  [...WARGA_10, ...ALL_KANDIDAT].forEach(p => { relPoints[p.id] = p.id === 'herman' ? 15 : 5; });
+
   return {
     name: name || "Rantau",
     gender: gender || "Cowok",
@@ -819,40 +822,68 @@ function createFreshState(name, gender) {
     stamina: 100,
     maxStamina: 100,
     water: 5,
-    maxWater: 5,
+    wateringLevel: 1,
+    bagLevel: 1,
     rodLevel: 1,
+    houseLevel: 0,
+    houseUpgradeTarget: null,
+    houseUpgradeDaysLeft: 0,
+    cookingTools: [],
+    cookedDishes: {},
+    fridgeItems: {},
+    spoiledFood: 0,
+    foodAgeDays: 0,
+    pet: null,
+    petPettedToday: false,
+    petFedToday: false,
+    spouse: null,
+    hasChild: false,
     rentDue: 0,
     rentArrearsMonths: 0,
-    firstRentBilled: false,
     weather: WEATHERS[0],
     marketMod: 1.0,
     marketLabel: "Normal (100%)",
+    monthlyRandomEvents: [],
     selectedSeed: "bayam",
-    seeds: { bayam: 2, kangkung: 1, cabai: 1, tomat: 0, melon: 0 },
-    harvest: { bayam: 0, kangkung: 0, cabai: 0, tomat: 0, melon: 0 },
-    fishBag: { lele: 0, nila: 0, gurame: 0, patin: 0 },
-    giftsBag: { kopi_tubruk: 2 },
-    relPoints: (() => {
-      const obj = {};
-      [...WARGA_10, ...KANDIDAT_14].forEach(p => { obj[p.id] = p.id === 'herman' ? 15 : 5; });
-      return obj;
-    })(),
+    seeds: { bayam: 2, kangkung: 1, cabai: 1, tomat: 0, melon: 0, cabai_emas: 0 },
+    harvest: { bayam: 0, kangkung: 0, cabai: 0, tomat: 0, melon: 0, cabai_emas: 0 },
+    fishBag: { lele: 0, nila: 0, gabus: 0, ikan_mas: 0, gurame: 0, patin: 0 },
+    giftsBag: { kopi_tubruk: 1 },
+    rareItems: [],
+    completedMissions: {},
+    nightClues: [],
+    relPoints,
     talkedToday: {},
     giftedToday: {},
     gossipCountToday: 0,
     workedToday: false,
+    ramadhanActionToday: false,
     player: { x: 150, y: 245, speed: 165 },
     plots
   };
 }
 
 function getRelLevel(pts) {
-  if (pts >= 200) return { lv: 3, title: "Sahabat Dekat" };
-  if (pts >= 100) return { lv: 2, title: "Akrab (Bisa Bertamu)" };
+  if (pts >= 300) return { lv: 4, title: "Kepercayaan Tinggi / Siap Dilamar" };
+  if (pts >= 200) return { lv: 3, title: "Akrab" };
+  if (pts >= 100) return { lv: 2, title: "Ramah (Bisa Bertamu)" };
   return { lv: 1, title: "Sebatas Kenal" };
 }
 
-// --- MAP TRANSITION SYSTEM ---
+function getStoryStageInfo() {
+  if (!state) return "";
+  if (state.year === 1 && state.month === 1 && state.day <= 3) {
+    return "Tahap 1 (Tgl 1–3 Bln 1): 'Tamu Baru di Gang Asri' — Masa tenggang sebelum sewa Tgl 5.";
+  }
+  if (state.year === 1 && state.month === 1 && state.day <= 7) {
+    return "Tahap 2 (Tgl 4–7 Bln 1): 'Irama Kota & Bisikan Senja' — Akses rumah warga & secret mission mulai terbuka.";
+  }
+  return "Tahap 3 (Tgl 8+ / Tahun Lanjutan): 'Lapisan Rahasia Rindang Jaya' — Misteri Simpang Lama, Upgrade Rumah 3x & Pernikahan.";
+}
+
+// =========================================================================
+// MAP TRANSITION SYSTEM (DENGAN JEDA WAKTU IN-GAME SEPERTI HARVEST MOON)
+// =========================================================================
 function switchMap(targetMap, spawnX, spawnY) {
   if (isTransitioning) return;
   isTransitioning = true;
@@ -860,7 +891,7 @@ function switchMap(targetMap, spawnX, spawnY) {
 
   const overlay = document.getElementById('mapTransitionOverlay');
   document.getElementById('transitionTitle').textContent = `Menuju ${MAP_NAMES[targetMap].replace('📍 ', '')}`;
-  document.getElementById('transitionSub').textContent = "Waktu dijeda sejenak selama perpindahan area...";
+  document.getElementById('transitionSub').textContent = "Jam in-game dijeda sejenak selama transisi area...";
   overlay.classList.add('active');
   playTone(420, 0.08);
 
@@ -869,16 +900,18 @@ function switchMap(targetMap, spawnX, spawnY) {
     state.player.x = spawnX;
     state.player.y = spawnY;
     updateHUD();
-  }, 260);
+  }, 240);
 
   setTimeout(() => {
     overlay.classList.remove('active');
     isTransitioning = false;
     isPaused = false;
-  }, 560);
+  }, 520);
 }
 
-// --- NAVIGATION & MENUS ---
+// =========================================================================
+// NAVIGATION, PROLOGUE & SAVE/LOAD
+// =========================================================================
 function openScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   if (id) document.getElementById(id).classList.add('active');
@@ -898,6 +931,7 @@ function startPrologue() {
   state = createFreshState(finalName, selectedGender);
   rollDailyWeather(true);
   rollWeeklyMarket();
+  rollMonthlyEvents();
   prologueStep = 0;
   renderPrologue();
   openScreen('prologueScreen');
@@ -909,13 +943,13 @@ function renderPrologue() {
   const txt = document.getElementById('proText');
   const btn = document.getElementById('proNextBtn');
   if (prologueStep === 0) {
-    tag.textContent = "Adegan 1 — Stasiun / Terminal Subuh (Hujan Gerimis)";
-    txt.textContent = `Berbekal ijazah, satu koper usang, dan sisa tabungan Rp 150.000, ${state.name} meninggalkan kampung halaman menuju rumah kontrakan kecil di Kelurahan Rindang Jaya.`;
+    tag.textContent = "Adegan 1 — Stasiun / Terminal Subuh (Suasana Hujan Gerimis)";
+    txt.textContent = `Layar perlahan terang menampilkan suasana pagi berkabut di perbatasan kota dengan satu koper usang dan ransel di pinggir jalan. Berbekal ijazah, sisa tabungan Rp 150.000 yang nyaris habis, dan tekad untuk berdiri di atas kaki sendiri, ${state.name} (${state.gender}) meninggalkan kampung halaman menuju rumah kontrakan kecil di Kelurahan Rindang Jaya.`;
     btn.textContent = "Lanjut Adegan 2 →";
   } else {
-    tag.textContent = "Adegan 2 — Perkenalan Singkat dengan Pak RT Herman";
-    txt.textContent = `"Selamat datang di Kelurahan Rindang Jaya, ${state.name}. Bapak Herman, ketua RT di sini. Silakan garap kebun di samping kontrakanmu dan jual hasil panennya ke Lapak Pasar. Kalau kita sudah saling mengenal lebih akrab nanti, silakan mampir ke rumah Bapak—asal sebelum pukul 23.30 malam."`;
-    btn.textContent = "Mulai Hari Pertama →";
+    tag.textContent = "Adegan 2 — Tiba di Rumah Kontrakan & Pekarangan Kelurahan Rindang Jaya";
+    txt.textContent = `Pak RT Herman menyambut ${state.name} di halaman rumah sederhana dengan pekarangan subur, tong sampah di dekat pintu depan, dan sumur tua di sudut halaman: "Selamat datang di Kelurahan Rindang Jaya! Rumah dan pekarangan kecil di samping ini silakan dipakai. Tanah di belakang masih subur kalau mau ditanami cabai atau sayur buat tambahan uang makan. Cuma satu pesan Bapak: kalau berangkat kerja lewat simpang utama, berangkatlah lebih pagi—macetnya suka tidak masuk akal. Dan kalau sudah lewat tengah malam... jangan sembarangan masuk ke gang belakang."`;
+    btn.textContent = "Mulai Hari Pertama (Tanggal 1) →";
   }
 }
 
@@ -934,7 +968,7 @@ function enterGameWorld() {
   document.getElementById('hud').classList.add('active');
   isPaused = false;
   updateHUD();
-  showToast(`Selamat datang, ${state.name}!`);
+  showToast(`Selamat datang di Rindang Jaya, ${state.name}!`);
 }
 
 function exitToMenu() {
@@ -943,10 +977,9 @@ function exitToMenu() {
   openScreen('mainMenu');
 }
 
-// --- SAVE / LOAD ---
 function quickSave() {
   if (!state) return;
-  localStorage.setItem('ars_v4_slot_1', JSON.stringify(state));
+  localStorage.setItem('ars_gdd_v7_slot_1', JSON.stringify(state));
   playTone(740, 0.1);
   showToast("Progres disimpan ke Slot 1!");
 }
@@ -955,7 +988,7 @@ function openLoadScreen() {
   const list = document.getElementById('saveSlotsList');
   list.innerHTML = "";
   for (let i = 1; i <= 3; i++) {
-    const raw = localStorage.getItem(`ars_v4_slot_${i}`);
+    const raw = localStorage.getItem(`ars_gdd_v7_slot_${i}`) || localStorage.getItem(`ars_v4_slot_${i}`);
     const div = document.createElement('div');
     div.className = 'slot-item';
     if (raw) {
@@ -979,16 +1012,11 @@ function openLoadScreen() {
 }
 
 function loadSlot(slot) {
-  const raw = localStorage.getItem(`ars_v4_slot_${slot}`);
+  const raw = localStorage.getItem(`ars_gdd_v7_slot_${slot}`) || localStorage.getItem(`ars_v4_slot_${slot}`);
   if (!raw) return;
-  state = JSON.parse(raw);
-  if (!state.relPoints) state.relPoints = {};
-  if (!state.talkedToday) state.talkedToday = {};
-  if (!state.giftedToday) state.giftedToday = {};
-  if (!state.giftsBag) state.giftsBag = { kopi_tubruk: 2 };
-  [...WARGA_10, ...KANDIDAT_14].forEach(p => {
-    if (typeof state.relPoints[p.id] !== 'number') state.relPoints[p.id] = p.id === 'herman' ? 15 : 5;
-  });
+  const loaded = JSON.parse(raw);
+  const base = createFreshState(loaded.name, loaded.gender);
+  state = Object.assign(base, loaded);
   tryLockLandscape();
   enterGameWorld();
   showToast(`Slot ${slot} berhasil dimuat!`);
@@ -1004,7 +1032,9 @@ function toggleWeatherFx() {
   document.getElementById('weatherFxBtn').textContent = weatherFxEnabled ? "Aktif" : "Mati";
 }
 
-// --- VIP SUBSCRIPTION MODAL ---
+// =========================================================================
+// VIP SUBSCRIPTION MODAL
+// =========================================================================
 function openVipModal() {
   isPaused = true;
   renderVipModal();
@@ -1018,16 +1048,22 @@ function renderVipModal() {
     box.innerHTML = `
       <div class="app-card" style="border-color:#eab308; background:rgba(234,179,8,0.12);">
         <b style="color:#fef08a;">✅ Status VIP Aktif!</b>
-        <div style="font-size:11.5px; color:#cbd5e1; margin-top:4px;">Kamu bebas mengklik tombol X2 Panen &amp; X2 Mancing secara instan tanpa menonton iklan.</div>
+        <div style="font-size:11.5px; color:#cbd5e1; margin-top:4px;">Kamu bebas mengklik tombol X2 Panen &amp; X2 Mancing secara instan tanpa iklan, serta memulihkan energi darurat instan.</div>
       </div>
-      <button class="btn btn-secondary btn-sm" onclick="toggleVipStatus(false)">Batalkan VIP (Simulasi Non-VIP)</button>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button class="btn btn-success btn-sm" onclick="claimEmergencyEnergy(true)">⚡ Isi Energi Darurat (+40 ⚡)</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleVipStatus(false)">Nonaktifkan VIP</button>
+      </div>
     `;
   } else {
     box.innerHTML = `
       <div class="app-card">
-        <div style="font-size:12px; color:#cbd5e1;">Status Saat Ini: <b>Non-VIP (Wajib Nonton Iklan untuk X2)</b></div>
+        <div style="font-size:12px; color:#cbd5e1;">Status Saat Ini: <b>Non-VIP (Wajib Nonton Iklan untuk X2 &amp; Energi Darurat)</b></div>
       </div>
-      <button class="btn btn-vip" style="width:100%;" onclick="toggleVipStatus(true)">👑 Aktifkan Langganan VIP Sekarang</button>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-vip" onclick="toggleVipStatus(true)">👑 Aktifkan Langganan VIP Sekarang</button>
+        <button class="btn btn-info btn-sm" onclick="claimEmergencyEnergy(false)">📺 Tonton Iklan Energi Darurat (+35 ⚡)</button>
+      </div>
     `;
   }
 }
@@ -1040,10 +1076,20 @@ function toggleVipStatus(val) {
   updateHUD();
 }
 
-// --- WEATHER & WEEKLY MARKET ---
+function claimEmergencyEnergy(instant) {
+  state.stamina = Math.min(state.maxStamina, state.stamina + (instant ? 40 : 35));
+  playTone(760, 0.12);
+  showToast(instant ? "👑 Energi VIP dipulihkan (+40 ⚡)!" : "📺 Iklan selesai! Energi darurat dipulihkan (+35 ⚡).");
+  closeModal('vipModal');
+  updateHUD();
+}
+
+// =========================================================================
+// WEATHER, WEEKLY MARKET, MONTHLY RANDOM EVENTS & DAY ADVANCE
+// =========================================================================
 function rollDailyWeather(forceClear = false) {
   state.weather = forceClear ? WEATHERS[0] : WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
-  if (state.weather.rain) {
+  if (state.weather.rain || state.wateringLevel === 4) {
     state.plots.forEach(p => { if (p.tilled) p.watered = true; });
   }
 }
@@ -1051,18 +1097,30 @@ function rollDailyWeather(forceClear = false) {
 function rollWeeklyMarket() {
   const roll = Math.random();
   if (roll < 0.33) {
-    state.marketMod = 0.8;
-    state.marketLabel = "Turun (-20% — Borong Bibit di Pasar!)";
+    state.marketMod = 0.75;
+    state.marketLabel = "Harga Turun (-25% — Borong Bibit & Bahan!)";
   } else if (roll < 0.68) {
     state.marketMod = 1.0;
-    state.marketLabel = "Normal (100%)";
+    state.marketLabel = "Harga Normal (100%)";
   } else {
-    state.marketMod = 1.35;
-    state.marketLabel = "Melonjak (+35% — Jual Panen di Pasar!)";
+    state.marketMod = 1.45;
+    state.marketLabel = "Harga Melonjak (+45% — Jual Panen & Ikan!)";
   }
 }
 
-// --- TIME, SLEEP & DAY ADVANCE ---
+function rollMonthlyEvents() {
+  const pool = [
+    "Tgl 6: Sidak Kebersihan Kelurahan oleh Pak RT Herman",
+    "Tgl 14: Hujan Badai & Macet Total Simpang Utama (Jastip Kilat Ramai)",
+    "Tgl 19: Pemadaman Listrik Bergilir Malam Hari (Waspada Gang Malam)",
+    "Tgl 22: Pasar Kaget Dadakan di Simpang Rindang",
+    "Tgl 26: Kunjungan Tengkulak Kota (Harga Panen Tinggi)"
+  ];
+  const count = 1 + Math.floor(Math.random() * 3);
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  state.monthlyRandomEvents = shuffled.slice(0, count);
+}
+
 function getCropStageLabel(plot, cInfo) {
   const ratio = plot.growth / cInfo.days;
   if (ratio >= 1) return "Siap Panen";
@@ -1073,16 +1131,48 @@ function getCropStageLabel(plot, cInfo) {
 }
 
 function advanceDay(wakeHour) {
+  // 1. Pertumbuhan tanaman yang disiram
   state.plots.forEach(p => {
     if (p.crop && p.watered) {
       const cInfo = CROPS_DB[p.crop];
-      if (p.growth < cInfo.days) {
-        p.growth += 1;
-      }
+      if (p.growth < cInfo.days) p.growth += 1;
     }
     p.watered = false;
   });
 
+  // 2. Pengerjaan Upgrade Rumah 3 Hari
+  if (state.houseUpgradeDaysLeft > 0) {
+    state.houseUpgradeDaysLeft -= 1;
+    if (state.houseUpgradeDaysLeft === 0 && state.houseUpgradeTarget !== null) {
+      state.houseLevel = state.houseUpgradeTarget;
+      state.houseUpgradeTarget = null;
+      showToast(`🏠 Renovasi selesai! Rumah kini menjadi ${HOUSE_TIERS[state.houseLevel].name}!`);
+    }
+  }
+
+  // 3. Pembusukan makanan di tas jika tidak masuk kulkas
+  let freshCount = 0;
+  Object.keys(state.harvest).forEach(k => { freshCount += state.harvest[k] || 0; });
+  Object.keys(state.fishBag).forEach(k => { freshCount += state.fishBag[k] || 0; });
+  if (freshCount > 0) {
+    state.foodAgeDays = (state.foodAgeDays || 0) + (state.weather.spoilMult || 1);
+    if (state.foodAgeDays >= 3) {
+      // Sebagian bahan segar di tas membusuk bila tidak disimpan di kulkas
+      let spoiledNow = 0;
+      for (const k of Object.keys(state.harvest)) {
+        if (state.harvest[k] > 0) { state.harvest[k] -= 1; spoiledNow += 1; break; }
+      }
+      if (spoiledNow > 0) {
+        state.spoiledFood = (state.spoiledFood || 0) + spoiledNow;
+        state.foodAgeDays = 0;
+        showToast("⚠️ Bahan segar di tas ada yang basi! Buang ke Tong Sampah depan pintu.");
+      }
+    }
+  } else {
+    state.foodAgeDays = 0;
+  }
+
+  // 4. Kalender 4 Bulan x 30 Hari (Endless Life Simulation)
   state.day += 1;
   if (state.day > 30) {
     state.day = 1;
@@ -1090,33 +1180,55 @@ function advanceDay(wakeHour) {
     if (state.month > 4) {
       state.month = 1;
       state.year += 1;
+      if (state.spouse && state.houseLevel >= 3 && !state.hasChild) {
+        state.hasChild = true;
+        showToast("👶 Selamat! Buah hati lahir di Kamar Anak Rumah Idaman Rindang Jaya!");
+      }
     }
+    rollMonthlyEvents();
   }
 
   if (state.day % 7 === 1) rollWeeklyMarket();
 
+  // Tagihan Sewa Tanggal 5 (jika masih ngontrak houseLevel === 0)
   const isAfterFirstMonth = (state.year > 1) || (state.month >= 2);
-  if (state.day === 5 && isAfterFirstMonth) {
+  if (state.day === 5 && isAfterFirstMonth && state.houseLevel === 0) {
     if (state.rentDue > 0) state.rentArrearsMonths += 1;
-    state.rentDue += 150000;
-    state.firstRentBilled = true;
-    showToast("📅 Tanggal 5: Tagihan sewa kontrakan Rp 150.000 terbit di RantauPay!");
+    const inflation = state.year >= 2 ? 25000 * (state.year - 1) : 0;
+    const segelDiscount = state.rareItems.includes("segel_arsip") ? 30000 : 0;
+    const rentAmt = Math.max(80000, 150000 + inflation - segelDiscount);
+    state.rentDue += rentAmt;
+    showToast(`📅 Tanggal 5: Tagihan sewa kontrakan Rp ${rentAmt.toLocaleString('id-ID')} terbit di RantauPay!`);
     if (state.rentArrearsMonths >= 3) {
       triggerGameOver("Tunggakan sewa kontrakan sudah menembus 3 bulan penuh! Pemilik kontrakan menyita kunci rumah dan kamu diusir dari Kelurahan Rindang Jaya.");
       return;
     }
   }
 
+  // 5. Buff Pet saat bangun pagi
+  let bonusStamina = 0;
+  if (state.pet) {
+    if (state.petPettedToday) bonusStamina += 15;
+    if (Math.random() < 0.45) {
+      state.seeds.bayam += 1;
+      showToast(`${state.pet.icon} ${state.pet.name} membawakan hadiah 1 Bibit Bayam di teras!`);
+    }
+  }
+
   state.minutes = wakeHour * 60;
-  state.stamina = state.maxStamina;
+  state.stamina = Math.min(state.maxStamina, state.maxStamina + bonusStamina);
   state.workedToday = false;
+  state.ramadhanActionToday = false;
+  state.petPettedToday = false;
+  state.petFedToday = false;
   state.talkedToday = {};
   state.giftedToday = {};
   state.gossipCountToday = 0;
+
   rollDailyWeather(false);
-  localStorage.setItem('ars_v4_slot_1', JSON.stringify(state));
+  localStorage.setItem('ars_gdd_v7_slot_1', JSON.stringify(state));
   updateHUD();
-  showToast(`Hari baru! Cuaca: ${state.weather.label}`);
+  showToast(`Tahun ${state.year} • Bulan ${state.month} • Tgl ${state.day} | Cuaca: ${state.weather.label}`);
 }
 
 function sleepUntilMorning() {
@@ -1132,7 +1244,7 @@ function powerNap() {
   state.minutes += 120;
   state.stamina = Math.min(state.maxStamina, state.stamina + 25);
   playTone(520, 0.1);
-  showToast("Istirahat 2 jam selesai (+25 Stamina).");
+  showToast("Istirahat Sebentar / Power Nap 2 jam selesai (+25 Stamina).");
   if (state.minutes >= 26 * 60) passOutAtNight();
   updateHUD();
 }
@@ -1142,11 +1254,11 @@ function passOutAtNight() {
   document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
   const fee = 35000;
   if (state.money < fee) {
-    triggerGameOver("Kamu pingsan kelelahan lewat pukul 02.00 dini hari dan tidak punya biaya berobat di Klinik Dokter.");
+    triggerGameOver("Kamu pingsan kelelahan melewati pukul 02.00 dini hari dan tidak memiliki biaya pengobatan di Klinik Dokter Rindang Jaya.");
     return;
   }
   state.money -= fee;
-  alert("Kamu pingsan melewati pukul 02.00 dini hari! Kamu dirawat di Klinik Dokter (-Rp 35.000) dan bangun di kontrakan esok pagi.");
+  alert("Kamu pingsan melewati pukul 02.00 dini hari! Kamu dibawa ke Klinik Dokter (-Rp 35.000) dan terbangun esok pagi.");
   state.currentMap = "yard";
   state.player.x = 150;
   state.player.y = 245;
@@ -1172,10 +1284,10 @@ function closeModal(id) {
   isPaused = false;
 }
 
-// --- MAP OBJECTS & INTERACTIONS ---
-function dist(ax, ay, bx, by) {
-  return Math.hypot(ax - bx, ay - by);
-}
+// =========================================================================
+// MAP OBJECTS, PORTALS & CONTEXT INTERACTIONS
+// =========================================================================
+function dist(ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); }
 
 function getNearbyTarget() {
   if (!state) return null;
@@ -1185,8 +1297,17 @@ function getNearbyTarget() {
 
   if (map === "yard") {
     if (px >= 585 && py >= 165 && py <= 245) return { type: 'portal', to: 'market', sx: 85, sy: 215, label: '➡️ Ke Pasar & Gang Asri' };
-    if (dist(px, py, 145, 185) < 46) return { type: 'house', label: '🏠 Masuk Kontrakan' };
-    if (dist(px, py, 115, 360) < 46) return { type: 'well', label: '🪣 Isi Air Sumur' };
+    if (dist(px, py, 145, 175) < 42) return { type: 'portal', to: 'player_house', sx: 340, sy: 335, label: '🚪 Masuk Dalam Rumah' };
+    if (dist(px, py, 195, 178) < 35) return { type: 'trash_can', label: '🗑️ Tong Sampah Depan' };
+    if (dist(px, py, 115, 360) < 46) return { type: 'well', label: '🪣 Isi Air Sumur Tua' };
+
+    const hr = Math.floor(state.minutes / 60);
+    if (state.houseUpgradeDaysLeft > 0 && hr >= 7 && hr < 18 && dist(px, py, 255, 140) < 48) {
+      return { type: 'builder_npc', label: '👷 Tukang Bangunan' };
+    }
+    if (state.pet && dist(px, py, 105, 255) < 44) {
+      return { type: 'pet_interact', label: `${state.pet.icon} Elus & Beri Makan Pet` };
+    }
 
     let nearestPlot = null;
     let minD = 42;
@@ -1205,17 +1326,22 @@ function getNearbyTarget() {
       if (!nearestPlot.watered) return { type: 'plot', plot: nearestPlot, label: `💧 Siram (${nearestPlot.growth}/${cropInfo.days} hr)` };
       return { type: 'plot', plot: nearestPlot, label: `🌿 Tumbuh (${nearestPlot.growth}/${cropInfo.days} hr)` };
     }
+  } else if (map === "player_house") {
+    if (py >= 345 && px >= 295 && px <= 385) return { type: 'portal', to: 'yard', sx: 145, sy: 195, label: '🚪 Keluar ke Halaman' };
+    if (dist(px, py, 210, 185) < 48) return { type: 'bed', label: '🛏️ Tempat Tidur' };
+    if (dist(px, py, 340, 165) < 48) return { type: 'kitchen', label: '🍳 Dapur (5 Alat Masak)' };
+    if (dist(px, py, 465, 185) < 48) return { type: 'fridge_box', label: '❄️ Kulkas & Lemari' };
   } else if (map === "market") {
     if (px <= 75 && py >= 175 && py <= 255) return { type: 'portal', to: 'yard', sx: 565, sy: 205, label: '⬅️ Ke Halaman Rumah' };
     if (py >= 385 && px >= 295 && px <= 385) return { type: 'portal', to: 'river', sx: 340, sy: 120, label: '⬇️ Ke Dermaga Sungai' };
     if (px >= 585 && py >= 260 && py <= 355) return { type: 'portal', to: 'gang_malam', sx: 95, sy: 245, label: '🌙 Ke Gang Malam' };
-    if (dist(px, py, 210, 175) < 55) return { type: 'market_stall', label: '🏪 Lapak Pasar & Upgrade' };
+    if (dist(px, py, 210, 175) < 55) return { type: 'market_stall', label: '🏪 Lapak Wulan & Pasar' };
     if (dist(px, py, 330, 155) < 48) return { type: 'gossip_circle', label: '🗣️ Ibu-Ibu Gosip Pagi' };
     if (dist(px, py, 445, 225) < 46) return { type: 'npc_herman', label: '🗣️ Pak RT Herman' };
     if (dist(px, py, 515, 165) < 46) return { type: 'rt_door', label: '🚪 Pintu Rumah Pak RT' };
   } else if (map === "gang_malam") {
     if (px <= 75 && py >= 195 && py <= 295) return { type: 'portal', to: 'market', sx: 565, sy: 300, label: '⬅️ Kembali ke Gang Asri' };
-    if (dist(px, py, 340, 235) < 55) return { type: 'night_mystery', label: '🕯️ Telusuri Jejak Malam' };
+    if (dist(px, py, 340, 235) < 58) return { type: 'night_mystery', label: '🕯️ Telusuri Jejak Malam' };
   } else if (map === "rt_house") {
     if (py >= 345 && px >= 295 && px <= 385) return { type: 'portal', to: 'market', sx: 515, sy: 185, label: '🚪 Keluar ke Gang Asri' };
     if (dist(px, py, 340, 185) < 55) return { type: 'rt_arsip', label: '📜 Baca Arsip Kelurahan' };
@@ -1240,17 +1366,59 @@ function triggerContextAction() {
     return;
   }
 
-  if (target.type === 'house') {
+  if (target.type === 'bed') {
     isPaused = true;
     document.getElementById('houseModal').classList.add('active');
     playTone(480, 0.08);
     return;
   }
 
+  if (target.type === 'kitchen') {
+    openKitchenModal();
+    return;
+  }
+
+  if (target.type === 'fridge_box') {
+    openStorageModal();
+    return;
+  }
+
+  if (target.type === 'trash_can') {
+    if ((state.spoiledFood || 0) > 0) {
+      const disposed = state.spoiledFood;
+      state.spoiledFood = 0;
+      playTone(560, 0.1);
+      showToast(`🗑️ Membuang ${disposed} makanan basi ke Tong Sampah! Kebersihan terjaga.`);
+    } else {
+      showToast("🗑️ Tong Sampah kosong & bersih. Buang makanan basi di sini agar affinity tidak turun.");
+    }
+    updateHUD();
+    return;
+  }
+
+  if (target.type === 'builder_npc') {
+    isPaused = true;
+    document.getElementById('npcModalTitle').textContent = "👷 Tukang Bangunan Kelurahan";
+    document.getElementById('npcModalBody').innerHTML = `
+      <p style="line-height:1.6; color:#e2e8f0; margin-bottom:10px;">
+        <i>"Pagi ${state.name}! Kami sedang mengerjakan <b>${HOUSE_TIERS[state.houseUpgradeTarget].name}</b>. Sisa waktu pengerjaan tinggal <b>${state.houseUpgradeDaysLeft} hari lagi</b>. Silakan lanjutkan aktivitasmu, tiap jam 07.00 pagi kami mulai memalu dan menggergaji di sini!"</i>
+      </p>
+    `;
+    document.getElementById('npcModal').classList.add('active');
+    return;
+  }
+
+  if (target.type === 'pet_interact') {
+    state.petPettedToday = true;
+    playTone(760, 0.1);
+    showToast(`${state.pet.icon} ${state.pet.name} senang dielus! Kebun aman dari tikus & stamina tidur besok bertambah.`);
+    return;
+  }
+
   if (target.type === 'well') {
-    state.water = state.maxWater;
+    state.water = WATERING_TIERS[state.wateringLevel].maxWater;
     playTone(620, 0.1);
-    showToast("Gembor terisi penuh dari Sumur Tua (5/5)!");
+    showToast(`Air terisi penuh di Sumur Tua (${state.water}/${WATERING_TIERS[state.wateringLevel].maxWater})!`);
     updateHUD();
     return;
   }
@@ -1260,9 +1428,9 @@ function triggerContextAction() {
     if (!p.tilled) {
       if (!consumeStamina(5)) return;
       p.tilled = true;
-      if (state.weather.rain) p.watered = true;
+      if (state.weather.rain || state.wateringLevel === 4) p.watered = true;
       playTone(320, 0.07);
-      showToast("Tanah dicangkul. Bawa hasil panen ke Pasar untuk dijual!");
+      showToast("Tanah dicangkul siap tanam!");
     } else if (!p.crop) {
       const sKey = state.selectedSeed;
       if ((state.seeds[sKey] || 0) <= 0) {
@@ -1275,8 +1443,7 @@ function triggerContextAction() {
       p.harvestCount = 0;
       playTone(540, 0.07);
       const cInfo = CROPS_DB[sKey];
-      const regrowMsg = cInfo.regrowDays > 0 ? `Bisa panen berulang tiap ${cInfo.regrowDays} hari!` : `Panen ${cInfo.days} hari.`;
-      showToast(`Menanam ${cInfo.name}. ${regrowMsg}`);
+      showToast(`Menanam ${cInfo.name} (${cInfo.days} hari tumbuh).`);
     } else {
       const cInfo = CROPS_DB[p.crop];
       if (p.growth >= cInfo.days) {
@@ -1289,11 +1456,11 @@ function triggerContextAction() {
           showToast("Air habis! Isi ulang di Sumur Tua.");
           return;
         }
-        if (!consumeStamina(4)) return;
+        if (!consumeStamina(3)) return;
         state.water -= 1;
-        p.watered = true;
+        waterPlotsByTool(p);
         playTone(660, 0.08);
-        showToast(`Tanaman disiram! Fase tumbuh: ${getCropStageLabel(p, cInfo)} (${p.growth}/${cInfo.days} hari).`);
+        showToast(`Disiram dengan ${WATERING_TIERS[state.wateringLevel].name}!`);
       } else {
         showToast(`${cInfo.name} • Fase ${getCropStageLabel(p, cInfo)} (${p.growth}/${cInfo.days} hari).`);
       }
@@ -1313,16 +1480,12 @@ function triggerContextAction() {
   }
 
   if (target.type === 'night_mystery') {
-    if (!consumeStamina(6)) return;
-    state.minutes += 20;
-    playTone(390, 0.12);
-    showToast("Lampu kuning berkedip: 'Saksi di Simpang Lama' mulai menampakkan petunjuk!");
-    updateHUD();
+    triggerNightMystery();
     return;
   }
 
   if (target.type === 'npc_herman') {
-    openHermanModal();
+    openCharacterModal('herman', true);
     return;
   }
 
@@ -1333,12 +1496,11 @@ function triggerContextAction() {
 
   if (target.type === 'rt_arsip') {
     isPaused = true;
-    document.getElementById('npcModalTitle').textContent = "📜 Catatan Arsip Pak RT Herman";
+    document.getElementById('npcModalTitle').textContent = "📜 Catatan Arsip Kelurahan Rindang Jaya";
     document.getElementById('npcModalBody').innerHTML = `
       <p style="line-height:1.6; color:#e2e8f0; margin-bottom:10px;">
-        Di atas meja kayu terdapat buku catatan kelurahan: <i>"Ikan Patin Emas dan Gurame Rindang hanya mau menyambar kail yang memakai Joran Fiber (Lv. 2) atau Joran Karbon (Lv. 3). Jangan lupa juga memberi kopi tubruk kesukaan warga agar silaturahmi makin erat!"</i>
+        Di atas meja kayu terdapat arsip tua: <i>"Saksi di Simpang Lama meninggalkan petunjuk di Sumur Tua, Gang Lampu Kuning, dan Pintu Tua lewat tengah malam. Siapkan Senter Kuning Modifikasi dari Kang Dedi untuk membuka jalur rahasianya!"</i>
       </p>
-      <div style="font-size:11.5px; color:#fbbf24;">Informasi eksklusif terbuka karena kamu sudah Akrab (Lv. 2+) dengan Pak RT!</div>
     `;
     document.getElementById('npcModal').classList.add('active');
     return;
@@ -1350,9 +1512,24 @@ function triggerContextAction() {
   }
 }
 
+function waterPlotsByTool(centerPlot) {
+  const tier = state.wateringLevel;
+  if (tier === 1) {
+    centerPlot.watered = true;
+  } else if (tier === 2) {
+    state.plots.forEach(pl => {
+      if (pl.tilled && pl.row === centerPlot.row && Math.abs(pl.col - centerPlot.col) <= 1) pl.watered = true;
+    });
+  } else {
+    state.plots.forEach(pl => {
+      if (pl.tilled && Math.abs(pl.row - centerPlot.row) <= 1 && Math.abs(pl.col - centerPlot.col) <= 1) pl.watered = true;
+    });
+  }
+}
+
 function consumeStamina(cost) {
   if (state.stamina < cost) {
-    showToast("Stamina terlalu rendah! Makan di HP atau tidur.");
+    showToast("Stamina terlalu rendah! Makan masakan atau istirahat.");
     return false;
   }
   state.stamina -= cost;
@@ -1367,7 +1544,144 @@ function selectSeed(seedKey) {
   updateHUD();
 }
 
-// --- HARVEST PLUCKING MINIGAME (CABUT PANEN KE KERANJANG) ---
+// =========================================================================
+// KITCHEN (5 ALAT MASAK INDONESIA) & FRIDGE/STORAGE
+// =========================================================================
+function openKitchenModal() {
+  isPaused = true;
+  renderKitchenModal();
+  document.getElementById('kitchenModal').classList.add('active');
+  playTone(620, 0.08);
+}
+
+function renderKitchenModal() {
+  const ownedCount = state.cookingTools.length;
+  const toolsHtml = COOKING_TOOLS.map(t => {
+    const owned = state.cookingTools.includes(t.id);
+    return `
+      <div class="app-row" style="padding:5px 0; border-bottom:1px solid #334155;">
+        <span>${t.name}</span>
+        ${owned ? `<span class="tag-up">Dimiliki ✅</span>` : `<button class="btn btn-primary btn-sm" onclick="buyCookingTool(${t.id}, ${t.cost})">Beli (Rp ${t.cost.toLocaleString('id-ID')})</button>`}
+      </div>
+    `;
+  }).join('');
+
+  const recipesHtml = RECIPES_DB.map(r => {
+    const cInfo = CROPS_DB[r.reqCrop];
+    const haveCrop = (state.harvest[r.reqCrop] || 0) + (state.fridgeItems[r.reqCrop] || 0);
+    const canCook = ownedCount >= r.reqTools && haveCrop >= 1 && (state.spoiledFood || 0) === 0;
+    return `
+      <div class="app-card">
+        <div class="app-row">
+          <div>
+            <b>${r.icon} ${r.name}</b> <span class="pill-tag">Syarat ${r.reqTools} Alat Masak</span>
+            <div style="font-size:11px; color:#94a3b8; margin-top:3px;">
+              Bahan: 1x ${cInfo.name} (Stok: ${haveCrop}) • Pulihkan <b>+${r.stamina} ⚡</b> • Nilai Jual/Takjil: <b>Rp ${r.sellPrice.toLocaleString('id-ID')}</b>
+            </div>
+          </div>
+          <button class="btn btn-success btn-sm" ${!canCook ? 'disabled' : ''} onclick="cookRecipe('${r.id}')">Masak</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('kitchenModalBody').innerHTML = `
+    <div class="app-card">
+      <b>🔪 Perlengkapan 5 Alat Masak (${ownedCount}/5 Dimiliki)</b>
+      <div style="font-size:11px; color:#94a3b8; margin-bottom:6px;">Wajib memiliki 5/5 alat untuk memasak Resep Khusus Pernikahan!</div>
+      ${toolsHtml}
+    </div>
+    ${(state.spoiledFood || 0) > 0 ? `<div style="color:#f87171; font-size:11.5px; margin-bottom:8px;">⚠️ Ada ${state.spoiledFood} makanan basi di tas! Buang dulu ke Tong Sampah depan pintu agar masakan tidak gosong.</div>` : ''}
+    ${recipesHtml}
+  `;
+}
+
+function buyCookingTool(id, cost) {
+  if (state.cookingTools.includes(id)) return;
+  if (state.money < cost) { showToast("Saldo kas tidak cukup!"); return; }
+  state.money -= cost;
+  state.cookingTools.push(id);
+  playTone(780, 0.12);
+  showToast("Alat masak baru terpasang di dapur!");
+  renderKitchenModal();
+  updateHUD();
+}
+
+function cookRecipe(recipeId) {
+  const r = RECIPES_DB.find(x => x.id === recipeId);
+  if (!r || state.cookingTools.length < r.reqTools) return;
+  if ((state.harvest[r.reqCrop] || 0) > 0) {
+    state.harvest[r.reqCrop] -= 1;
+  } else if ((state.fridgeItems[r.reqCrop] || 0) > 0) {
+    state.fridgeItems[r.reqCrop] -= 1;
+  } else {
+    showToast("Bahan segar tidak cukup!");
+    return;
+  }
+  state.cookedDishes[r.id] = (state.cookedDishes[r.id] || 0) + 1;
+  state.minutes += 20;
+  playTone(840, 0.14);
+  showToast(`Berhasil memasak ${r.icon} ${r.name}!`);
+  renderKitchenModal();
+  updateHUD();
+}
+
+function openStorageModal() {
+  isPaused = true;
+  renderStorageModal();
+  document.getElementById('storageModal').classList.add('active');
+  playTone(580, 0.08);
+}
+
+function renderStorageModal() {
+  const hInfo = HOUSE_TIERS[state.houseLevel];
+  const fridgeItemsList = Object.keys(CROPS_DB).map(k => {
+    const c = CROPS_DB[k];
+    const inBag = state.harvest[k] || 0;
+    const inFridge = state.fridgeItems[k] || 0;
+    return `
+      <div class="app-row" style="padding:5px 0; border-bottom:1px solid #334155;">
+        <span>${c.icon} ${c.name} — Tas: <b>${inBag}</b> | Kulkas: <b>${inFridge}</b></span>
+        <div style="display:flex; gap:5px;">
+          <button class="btn btn-info btn-sm" ${inBag <= 0 || hInfo.fridgeSlots === 0 ? 'disabled' : ''} onclick="moveFridge('${k}', 1)">Simpan</button>
+          <button class="btn btn-secondary btn-sm" ${inFridge <= 0 ? 'disabled' : ''} onclick="moveFridge('${k}', -1)">Ambil</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('storageModalTitle').textContent = `❄️ Kulkas (${hInfo.fridgeSlots} Slot) & Lemari (${hInfo.boxSlots} Slot)`;
+  document.getElementById('storageModalBody').innerHTML = `
+    <div class="app-card">
+      <b>❄️ Kulkas Penyimpanan Makanan Segar</b>
+      <div style="font-size:11px; color:#94a3b8; margin-bottom:6px;">
+        ${hInfo.fridgeSlots === 0 ? 'Rumah Kontrakan belum punya kulkas. Beli & Upgrade Rumah 1 di RantauMart!' : 'Menyimpan bahan segar di kulkas mencegah makanan cepat basi.'}
+      </div>
+      ${fridgeItemsList}
+    </div>
+    <div class="app-card">
+      <b>🗄️ Lemari Barang Langka &amp; Koleksi (${state.rareItems.length}/${hInfo.boxSlots} Slot)</b>
+      <div style="font-size:11.5px; color:#fbbf24; margin-top:4px;">
+        ${state.rareItems.length > 0 ? state.rareItems.join(', ') : 'Belum ada barang langka dari Secret Mission warga.'}
+      </div>
+    </div>
+  `;
+}
+
+function moveFridge(cropKey, dir) {
+  if (dir === 1 && (state.harvest[cropKey] || 0) > 0) {
+    state.harvest[cropKey] -= 1;
+    state.fridgeItems[cropKey] = (state.fridgeItems[cropKey] || 0) + 1;
+  } else if (dir === -1 && (state.fridgeItems[cropKey] || 0) > 0) {
+    state.fridgeItems[cropKey] -= 1;
+    state.harvest[cropKey] = (state.harvest[cropKey] || 0) + 1;
+  }
+  renderStorageModal();
+}
+
+// =========================================================================
+// HARVEST MINIGAME & REWARD MODAL (X2 VIP / AD OR NORMAL)
+// =========================================================================
 let activeHarvestPlot = null;
 let harvestPluckedCount = 0;
 let harvestTargetTotal = 0;
@@ -1420,12 +1734,9 @@ function pluckSingleCrop(el) {
     plot.harvestCount = (plot.harvestCount || 0) + 1;
 
     if (cInfo.regrowDays > 0 && plot.harvestCount < cInfo.maxHarvests) {
-      // Tanaman produktif berulang (seperti Cabai, Kangkung, Tomat): pohon tetap hidup dan berbuah lagi
       plot.growth = Math.max(1, cInfo.days - cInfo.regrowDays);
       plot.watered = false;
-      showToast(`🌱 Pohon ${cInfo.name} tetap hidup! Siram agar berbuah lagi dalam ${cInfo.regrowDays} hari (Panen ke-${plot.harvestCount}/${cInfo.maxHarvests}).`);
     } else {
-      // Tanaman 1x panen (Bayam, Melon Emas) atau sudah mencapai batas panen produktif
       plot.crop = null;
       plot.growth = 0;
       plot.harvestCount = 0;
@@ -1436,11 +1747,10 @@ function pluckSingleCrop(el) {
     setTimeout(() => {
       document.getElementById('harvestMiniModal').classList.remove('active');
       openRewardModal('harvest', cropKey, qty);
-    }, 320);
+    }, 300);
   }
 }
 
-// --- REWARD MODAL WITH X2 (VIP / AD) & NORMAL OPTION ---
 let pendingReward = null;
 let adCountdownTimer = null;
 
@@ -1453,24 +1763,18 @@ function openRewardModal(kind, itemKey, baseQty) {
   badge.style.background = state.isVip ? "rgba(234, 179, 8, 0.25)" : "rgba(51, 65, 85, 0.6)";
   badge.style.color = state.isVip ? "#fef08a" : "#cbd5e1";
 
-  let icon = "";
-  let name = "";
-  let unitPrice = 0;
-  let extraInfo = "";
-
+  let icon = "", name = "", unitPrice = 0, extraInfo = "";
   if (kind === 'harvest') {
     const c = CROPS_DB[itemKey];
-    icon = c.icon;
-    name = c.name;
+    icon = c.icon; name = c.name;
     unitPrice = Math.round(c.unitSell * state.marketMod);
-    extraInfo = `Estimasi nilai jual di Lapak Pasar saat ini: <b>Rp ${(baseQty * unitPrice).toLocaleString('id-ID')}</b> (atau <b>Rp ${(baseQty * 2 * unitPrice).toLocaleString('id-ID')}</b> jika X2!)`;
+    extraInfo = `Estimasi nilai jual di Pasar: <b>Rp ${(baseQty * unitPrice).toLocaleString('id-ID')}</b> (atau <b>Rp ${(baseQty * 2 * unitPrice).toLocaleString('id-ID')}</b> jika X2!)`;
     document.getElementById('rewardModalTitle').textContent = "🧺 Keranjang Panen Penuh!";
   } else {
     const f = FISH_DB.find(x => x.id === itemKey);
-    icon = f.icon;
-    name = f.name;
+    icon = f.icon; name = f.name;
     unitPrice = Math.round(f.baseSell * state.marketMod);
-    extraInfo = `Kategori: <b>${f.rarity}</b> • Nilai jual di Lapak Pasar: <b>Rp ${(baseQty * unitPrice).toLocaleString('id-ID')}</b> (atau <b>Rp ${(baseQty * 2 * unitPrice).toLocaleString('id-ID')}</b> jika X2!)`;
+    extraInfo = `Kategori: <b>${f.rarity}</b> • Nilai jual: <b>Rp ${(baseQty * unitPrice).toLocaleString('id-ID')}</b> (atau <b>Rp ${(baseQty * 2 * unitPrice).toLocaleString('id-ID')}</b> jika X2!)`;
     document.getElementById('rewardModalTitle').textContent = "🎣 Hasil Tangkapan Mancing!";
   }
 
@@ -1480,7 +1784,7 @@ function openRewardModal(kind, itemKey, baseQty) {
 
   document.getElementById('rewardContentArea').innerHTML = `
     <div class="reward-showcase">
-      <div style="font-size:44px; margin-bottom:6px;">${icon}</div>
+      <div style="font-size:42px; margin-bottom:6px;">${icon}</div>
       <div style="font-size:17px; font-weight:800; color:#fbbf24;">${name} × ${baseQty}</div>
       <div style="font-size:12px; color:#cbd5e1; margin-top:6px; line-height:1.5;">${extraInfo}</div>
     </div>
@@ -1488,43 +1792,28 @@ function openRewardModal(kind, itemKey, baseQty) {
       <div style="font-size:12px; color:#38bdf8; font-weight:700;" id="adTimerText">📺 Memutar Iklan Sponsor... (4 detik)</div>
     </div>
     <div id="rewardButtonsRow" style="display:flex; flex-direction:column; gap:8px;">
-      <button class="btn ${state.isVip ? 'btn-vip' : 'btn-primary'}" onclick="handleClaimX2()">
-        ${x2BtnLabel}
-      </button>
-      <button class="btn btn-secondary" onclick="finalizeReward(1)">
-        Ambil Hasil Normal (${baseQty}x — Tidak di-X2)
-      </button>
+      <button class="btn ${state.isVip ? 'btn-vip' : 'btn-primary'}" onclick="handleClaimX2()">${x2BtnLabel}</button>
+      <button class="btn btn-secondary" onclick="finalizeReward(1)">Ambil Hasil Normal (${baseQty}x — Tidak di-X2)</button>
     </div>
   `;
-
   document.getElementById('rewardModal').classList.add('active');
   playTone(820, 0.14);
 }
 
 function handleClaimX2() {
   if (!pendingReward) return;
-  if (state.isVip) {
-    finalizeReward(2);
-    return;
-  }
-
-  // Simulasi tonton iklan singkat untuk Non-VIP
+  if (state.isVip) { finalizeReward(2); return; }
   document.getElementById('rewardButtonsRow').style.display = 'none';
   const adArea = document.getElementById('adProgressArea');
   const adTxt = document.getElementById('adTimerText');
   adArea.style.display = 'block';
-
   let sec = 4;
   adTxt.textContent = `📺 Memutar Iklan Sponsor... (${sec} detik)`;
   clearInterval(adCountdownTimer);
   adCountdownTimer = setInterval(() => {
     sec -= 1;
-    if (sec > 0) {
-      adTxt.textContent = `📺 Memutar Iklan Sponsor... (${sec} detik)`;
-    } else {
-      clearInterval(adCountdownTimer);
-      finalizeReward(2);
-    }
+    if (sec > 0) adTxt.textContent = `📺 Memutar Iklan Sponsor... (${sec} detik)`;
+    else { clearInterval(adCountdownTimer); finalizeReward(2); }
   }, 1000);
 }
 
@@ -1533,9 +1822,8 @@ function finalizeReward(multiplier) {
   if (!pendingReward) return;
   const { kind, itemKey, baseQty } = pendingReward;
   const finalQty = baseQty * multiplier;
-
   if (kind === 'harvest') {
-    state.harvest[itemKey] += finalQty;
+    state.harvest[itemKey] = (state.harvest[itemKey] || 0) + finalQty;
     const c = CROPS_DB[itemKey];
     showToast(`Masuk ke tas: ${c.icon} ${c.name} × ${finalQty}${multiplier === 2 ? ' (Bonus X2!)' : ''}!`);
   } else {
@@ -1543,19 +1831,20 @@ function finalizeReward(multiplier) {
     const f = FISH_DB.find(x => x.id === itemKey);
     showToast(`Masuk ke tas: ${f.icon} ${f.name} × ${finalQty}${multiplier === 2 ? ' (Bonus X2!)' : ''}!`);
   }
-
   pendingReward = null;
   playTone(multiplier === 2 ? 960 : 720, 0.15);
   closeModal('rewardModal');
   updateHUD();
 }
 
-// --- MARKET STALL ---
+// =========================================================================
+// MARKET STALL, IBU-IBU GOSIP PAGI & GANG MALAM
+// =========================================================================
 function openMarketStall() {
   isPaused = true;
   if (!state.talkedToday.wulan) {
     state.talkedToday.wulan = true;
-    state.relPoints.wulan = Math.min(300, state.relPoints.wulan + 10);
+    state.relPoints.wulan = Math.min(400, (state.relPoints.wulan || 0) + 10);
   }
   renderMarketStall();
   document.getElementById('marketModal').classList.add('active');
@@ -1564,107 +1853,88 @@ function openMarketStall() {
 
 function renderMarketStall() {
   const body = document.getElementById('marketModalBody');
-  let cropCount = 0;
-  let cropTotal = 0;
-  let cropLines = [];
+  const discountMult = state.rareItems.includes("kartu_member") ? 0.85 : 1.0;
+
+  let cropCount = 0, cropTotal = 0, cropLines = [];
   for (const k of Object.keys(state.harvest)) {
-    const q = state.harvest[k];
+    const q = state.harvest[k] || 0;
     if (q > 0) {
       const val = Math.round(q * CROPS_DB[k].unitSell * state.marketMod);
-      cropCount += q;
-      cropTotal += val;
-      cropLines.push(`${CROPS_DB[k].icon} ${CROPS_DB[k].name} x${q} buah (Rp ${val.toLocaleString('id-ID')})`);
+      cropCount += q; cropTotal += val;
+      cropLines.push(`${CROPS_DB[k].icon} ${CROPS_DB[k].name} x${q} (Rp ${val.toLocaleString('id-ID')})`);
     }
   }
 
-  let fishCount = 0;
-  let fishTotal = 0;
-  let fishLines = [];
+  let fishCount = 0, fishTotal = 0, fishLines = [];
   for (const f of FISH_DB) {
     const q = state.fishBag[f.id] || 0;
     if (q > 0) {
       const val = Math.round(q * f.baseSell * state.marketMod);
-      fishCount += q;
-      fishTotal += val;
+      fishCount += q; fishTotal += val;
       fishLines.push(`${f.icon} ${f.name} x${q} (Rp ${val.toLocaleString('id-ID')})`);
     }
   }
 
+  let dishCount = 0, dishTotal = 0, dishLines = [];
+  const bazarBonus = (state.month === 2 || state.month === 3) ? 1.35 : 1.0;
+  for (const r of RECIPES_DB) {
+    const q = state.cookedDishes[r.id] || 0;
+    if (q > 0) {
+      const val = Math.round(q * r.sellPrice * bazarBonus);
+      dishCount += q; dishTotal += val;
+      dishLines.push(`${r.icon} ${r.name} x${q} (Rp ${val.toLocaleString('id-ID')})`);
+    }
+  }
+
   const rod = ROD_TIERS[state.rodLevel];
-  const wRel = getRelLevel(state.relPoints.wulan);
+  const wRel = getRelLevel(state.relPoints.wulan || 0);
 
   body.innerHTML = `
-    <div style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">
-      <b>Wulan Sari (Lv.${wRel.lv} ${wRel.title}):</b> "Harga pasar minggu ini: <span style="color:#fbbf24;">${state.marketLabel}</span>."
+    <div style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">
+      <b>Wulan Sari (Lv.${wRel.lv} ${wRel.title}):</b> "Harga minggu ini: <span style="color:#fbbf24;">${state.marketLabel}</span>${discountMult < 1 ? ' • Diskon Member 15% Aktif!' : ''}"
     </div>
     <div class="app-card">
       <div class="app-row">
-        <div>
-          <b>🧺 Jual Hasil Kebun di Tas</b>
-          <div style="font-size:11px; color:#94a3b8; margin-top:3px;">
-            ${cropCount > 0 ? cropLines.join('<br/>') : 'Belum ada hasil panen di tas.'}
-          </div>
-        </div>
-        <button class="btn btn-success btn-sm" ${cropCount === 0 ? 'disabled' : ''} onclick="sellAllCropsAtMarket()">
-          Jual (+Rp ${cropTotal.toLocaleString('id-ID')})
-        </button>
+        <div><b>🧺 Jual Hasil Kebun</b><div style="font-size:11px; color:#94a3b8;">${cropCount > 0 ? cropLines.join(', ') : 'Kosong'}</div></div>
+        <button class="btn btn-success btn-sm" ${cropCount === 0 ? 'disabled' : ''} onclick="sellAllCropsAtMarket()">Jual (+Rp ${cropTotal.toLocaleString('id-ID')})</button>
       </div>
     </div>
     <div class="app-card">
       <div class="app-row">
-        <div>
-          <b>🐟 Jual Hasil Pancingan di Tas</b>
-          <div style="font-size:11px; color:#94a3b8; margin-top:3px;">
-            ${fishCount > 0 ? fishLines.join('<br/>') : 'Belum ada ikan hasil pancingan.'}
-          </div>
-        </div>
-        <button class="btn btn-success btn-sm" ${fishCount === 0 ? 'disabled' : ''} onclick="sellAllFishAtMarket()">
-          Jual (+Rp ${fishTotal.toLocaleString('id-ID')})
-        </button>
+        <div><b>🐟 Jual Hasil Mancing</b><div style="font-size:11px; color:#94a3b8;">${fishCount > 0 ? fishLines.join(', ') : 'Kosong'}</div></div>
+        <button class="btn btn-success btn-sm" ${fishCount === 0 ? 'disabled' : ''} onclick="sellAllFishAtMarket()">Jual (+Rp ${fishTotal.toLocaleString('id-ID')})</button>
+      </div>
+    </div>
+    <div class="app-card">
+      <div class="app-row">
+        <div><b>🍛 Jual Masakan / Takjil</b><div style="font-size:11px; color:#94a3b8;">${dishCount > 0 ? dishLines.join(', ') : 'Belum ada masakan'}</div></div>
+        <button class="btn btn-success btn-sm" ${dishCount === 0 ? 'disabled' : ''} onclick="sellAllDishesAtMarket(${bazarBonus})">Jual (+Rp ${dishTotal.toLocaleString('id-ID')})</button>
       </div>
     </div>
     <div class="app-card">
       <div class="app-row">
         <div>
-          <b>🎣 Upgrade Joran Pancing (${rod.name})</b>
-          <div style="font-size:11px; color:#94a3b8; margin-top:3px;">
-            Peluang Ikan: Lele ${rod.rates.lele}% • Nila ${rod.rates.nila}% • Gurame ${rod.rates.gurame}% • Patin Emas ${rod.rates.patin}%
-          </div>
+          <b>🎣 Upgrade Joran (${rod.name})</b>
+          <div style="font-size:10.5px; color:#94a3b8;">Peluang Ikan: Lele ${rod.rates.lele}% • Nila ${rod.rates.nila}% • Gurame ${rod.rates.gurame}% • Patin Emas ${rod.rates.patin}%</div>
         </div>
-        ${state.rodLevel < 3 ? `
-          <button class="btn btn-info btn-sm" onclick="upgradeFishingRod()">
-            Upgrade ke Lv.${state.rodLevel + 1}<br/>(Rp ${rod.upgradeCost.toLocaleString('id-ID')})
-          </button>
-        ` : `<span class="tag-up">Lv. Maksimal</span>`}
+        ${state.rodLevel < 3 ? `<button class="btn btn-info btn-sm" onclick="upgradeFishingRod()">Upgrade Lv.${state.rodLevel + 1} (Rp ${rod.upgradeCost.toLocaleString('id-ID')})</button>` : `<span class="tag-up">Lv. Maksimal</span>`}
       </div>
     </div>
     <div class="app-card">
-      <b>🌱 Beli Bibit Tanaman &amp; Oleh-Oleh Warga</b>
-      <div style="font-size:11px; color:#94a3b8; margin-top:2px; margin-bottom:8px;">
-        Makin langka &amp; mahal bibitnya, makin lama masa tumbuhnya. Bibit produktif bisa dipanen berkali-kali tanpa tanam ulang!
-      </div>
-      <div style="display:flex; flex-direction:column; gap:6px;">
-        ${Object.keys(CROPS_DB).map(k => {
+      <b>🌱 Beli Bibit Tanaman &amp; Kopi Hadiah</b>
+      <div style="display:flex; flex-direction:column; gap:5px; margin-top:6px;">
+        ${['bayam','kangkung','cabai','tomat','melon'].map(k => {
           const c = CROPS_DB[k];
-          const cost = Math.round(c.seedCost * state.marketMod);
-          const regrowTxt = c.regrowDays > 0 ? `Panen berulang tiap ${c.regrowDays} hr (maks ${c.maxHarvests}x)` : `1x panen`;
+          const cost = Math.round(c.seedCost * state.marketMod * discountMult);
           return `
-            <div class="app-row" style="background:#0f172a; padding:7px 10px; border-radius:8px; border:1px solid #334155;">
-              <div>
-                <b>${c.icon} ${c.name}</b> <span style="font-size:10.5px; color:#fbbf24;">[${c.tier}]</span>
-                <div style="font-size:10.5px; color:#94a3b8;">Tumbuh awal: <b>${c.days} hari</b> • ${regrowTxt} • Jual Rp ${c.unitSell.toLocaleString('id-ID')}/buah</div>
-              </div>
-              <button class="btn btn-primary btn-sm" onclick="buySeedMarket('${k}')">
-                Beli (Rp ${cost.toLocaleString('id-ID')})
-              </button>
+            <div class="app-row" style="background:#0f172a; padding:6px 9px; border-radius:8px; border:1px solid #334155;">
+              <div><b>${c.icon} ${c.name}</b> <span style="font-size:10.5px; color:#94a3b8;">(${c.days} hr • Jual Rp ${c.unitSell.toLocaleString('id-ID')}/buah)</span></div>
+              <button class="btn btn-primary btn-sm" onclick="buySeedMarket('${k}', ${cost})">Beli (Rp ${cost.toLocaleString('id-ID')})</button>
             </div>
           `;
         }).join('')}
-        <div class="app-row" style="background:#0f172a; padding:7px 10px; border-radius:8px; border:1px solid #334155; margin-top:2px;">
-          <div>
-            <b>☕ Kopi Tubruk Kesukaan Pak RT</b>
-            <div style="font-size:10.5px; color:#94a3b8;">Hadiah untuk menaikkan kedekatan Pak RT Herman (Di Tas: ${state.giftsBag.kopi_tubruk})</div>
-          </div>
+        <div class="app-row" style="background:#0f172a; padding:6px 9px; border-radius:8px; border:1px solid #334155;">
+          <div><b>☕ Kopi Tubruk / Kopi Gula Aren</b> <span style="font-size:10.5px; color:#94a3b8;">(Hadiah Warga &amp; Kandidat • Stok: ${state.giftsBag.kopi_tubruk})</span></div>
           <button class="btn btn-secondary btn-sm" onclick="buyKopiGift()">Beli (Rp 15.000)</button>
         </div>
       </div>
@@ -1675,28 +1945,21 @@ function renderMarketStall() {
 function upgradeFishingRod() {
   if (state.rodLevel >= 3) return;
   const cost = ROD_TIERS[state.rodLevel].upgradeCost;
-  if (state.money < cost) {
-    showToast(`Uang tidak cukup! Butuh Rp ${cost.toLocaleString('id-ID')}.`);
-    return;
-  }
+  if (state.money < cost) { showToast(`Uang tidak cukup! Butuh Rp ${cost.toLocaleString('id-ID')}.`); return; }
   state.money -= cost;
   state.rodLevel += 1;
   playTone(880, 0.16);
-  showToast(`Joran di-upgrade ke ${ROD_TIERS[state.rodLevel].name}! Peluang ikan mahal naik.`);
+  showToast(`Joran di-upgrade ke ${ROD_TIERS[state.rodLevel].name}!`);
   renderMarketStall();
   updateHUD();
 }
 
 function buyKopiGift() {
-  const cost = 15000;
-  if (state.money < cost) {
-    showToast("Saldo kas tidak cukup!");
-    return;
-  }
-  state.money -= cost;
+  if (state.money < 15000) { showToast("Saldo kas tidak cukup!"); return; }
+  state.money -= 15000;
   state.giftsBag.kopi_tubruk += 1;
   playTone(640, 0.08);
-  showToast("Membeli 1 Kopi Tubruk Spesial (kesukaan Pak RT Herman)!");
+  showToast("Membeli 1 Kopi Spesial!");
   renderMarketStall();
   updateHUD();
 }
@@ -1704,7 +1967,7 @@ function buyKopiGift() {
 function sellAllCropsAtMarket() {
   let earned = 0;
   for (const k of Object.keys(state.harvest)) {
-    if (state.harvest[k] > 0) {
+    if ((state.harvest[k] || 0) > 0) {
       earned += Math.round(state.harvest[k] * CROPS_DB[k].unitSell * state.marketMod);
       state.harvest[k] = 0;
     }
@@ -1712,7 +1975,7 @@ function sellAllCropsAtMarket() {
   if (earned > 0) {
     state.money += earned;
     playTone(840, 0.14);
-    showToast(`Hasil kebun terjual di pasar: +Rp ${earned.toLocaleString('id-ID')}!`);
+    showToast(`Hasil kebun terjual: +Rp ${earned.toLocaleString('id-ID')}!`);
     renderMarketStall();
     updateHUD();
   }
@@ -1730,116 +1993,254 @@ function sellAllFishAtMarket() {
   if (earned > 0) {
     state.money += earned;
     playTone(860, 0.14);
-    showToast(`Ikan pancingan terjual di pasar: +Rp ${earned.toLocaleString('id-ID')}!`);
+    showToast(`Hasil mancing terjual: +Rp ${earned.toLocaleString('id-ID')}!`);
     renderMarketStall();
     updateHUD();
   }
 }
 
-function buySeedMarket(key) {
-  const cost = Math.round(CROPS_DB[key].seedCost * state.marketMod);
-  if (state.money < cost) {
-    showToast("Saldo kas tidak cukup!");
-    return;
+function sellAllDishesAtMarket(bonusMult) {
+  let earned = 0;
+  for (const r of RECIPES_DB) {
+    const q = state.cookedDishes[r.id] || 0;
+    if (q > 0) {
+      earned += Math.round(q * r.sellPrice * bonusMult);
+      state.cookedDishes[r.id] = 0;
+    }
   }
+  if (earned > 0) {
+    state.money += earned;
+    playTone(900, 0.14);
+    showToast(`Masakan terjual: +Rp ${earned.toLocaleString('id-ID')}!`);
+    renderMarketStall();
+    updateHUD();
+  }
+}
+
+function buySeedMarket(key, cost) {
+  if (state.money < cost) { showToast("Saldo kas tidak cukup!"); return; }
   state.money -= cost;
   state.seeds[key] = (state.seeds[key] || 0) + 1;
   playTone(640, 0.08);
-  showToast(`Membeli 1 bibit ${CROPS_DB[key].name} (tumbuh ${CROPS_DB[key].days} hari).`);
+  showToast(`Membeli 1 bibit ${CROPS_DB[key].name}.`);
   renderMarketStall();
   updateHUD();
 }
 
-// --- NPC AFFINITY ---
-function openHermanModal() {
-  isPaused = true;
-  renderHermanModal();
-  document.getElementById('npcModal').classList.add('active');
-  playTone(540, 0.08);
-}
-
-function renderHermanModal() {
-  const pts = state.relPoints.herman;
-  const rel = getRelLevel(pts);
-  const displayBar = pts >= 200 ? 100 : (rel.lv === 2 ? pts - 100 : pts);
-
-  const dialogText = rel.lv === 1
-    ? `"Halo ${state.name}, selamat beraktivitas. Bapak baru mengenalmu sebagai warga kontrakan baru—sering-seringlah mengobrol atau mampir menyapa warga supaya kita makin akrab."`
-    : `"Wah, ${state.name}! Karena kita sudah akrab sekarang, silakan masuk kalau mau melihat catatan arsip kelurahan di dalam rumah Bapak—asal jangan lewat pukul 23.30 malam ya!"`;
-
-  document.getElementById('npcModalTitle').textContent = `👨🏽 Pak RT Herman — Lv. ${rel.lv} (${rel.title})`;
-  document.getElementById('npcModalBody').innerHTML = `
-    <div class="app-card">
-      <div style="display:flex; justify-content:space-between; font-size:11.5px;">
-        <span>Poin Kedekatan: <b>${pts} / 100</b> (Butuh 100 poin untuk Lv. 2 Akrab)</span>
-        <span style="color:#fbbf24;">Kesukaan: ☕ Kopi Tubruk / 🌶️ Cabai</span>
-      </div>
-      <div class="rel-bar"><div class="rel-fill" style="width:${pts >= 100 ? 100 : displayBar}%;"></div></div>
-      <div style="font-size:11px; color:${rel.lv >= 2 ? '#4ade80' : '#f87171'};">
-        Akses Masuk Rumah Pak RT: <b>${rel.lv >= 2 ? 'TERBUKA (06.00 – 23.29)' : 'TERKUNCI (Masih Sebatas Kenal • Butuh Lv. 2)'}</b>
-      </div>
-    </div>
-    <p style="line-height:1.55; color:#e2e8f0; margin:10px 0;">${dialogText}</p>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-      <button class="btn btn-primary btn-sm" ${state.talkedToday.herman ? 'disabled' : ''} onclick="chatWithHerman()">
-        💬 ${state.talkedToday.herman ? 'Sudah Ngobrol Hari Ini' : 'Ngobrol Santai (+10 Poin)'}
-      </button>
-      <button class="btn btn-success btn-sm" ${(state.giftedToday.herman || state.giftsBag.kopi_tubruk <= 0) ? 'disabled' : ''} onclick="giftHerman('kopi')">
-        ☕ Beri Kopi Tubruk (+35 Poin • Stok: ${state.giftsBag.kopi_tubruk})
-      </button>
-      <button class="btn btn-info btn-sm" ${(state.giftedToday.herman || state.harvest.cabai <= 0) ? 'disabled' : ''} onclick="giftHerman('cabai')">
-        🌶️ Beri Cabai Panen (+25 Poin • Stok: ${state.harvest.cabai})
-      </button>
-    </div>
-  `;
-}
-
-function chatWithHerman() {
-  if (state.talkedToday.herman) return;
-  state.talkedToday.herman = true;
-  state.relPoints.herman = Math.min(300, state.relPoints.herman + 10);
-  playTone(620, 0.08);
-  showToast(`Mengobrol dengan Pak RT Herman (+10 Poin Kedekatan)!`);
-  renderHermanModal();
-}
-
-function giftHerman(item) {
-  if (state.giftedToday.herman) return;
-  if (item === 'kopi' && state.giftsBag.kopi_tubruk > 0) {
-    state.giftsBag.kopi_tubruk -= 1;
-    state.giftedToday.herman = true;
-    state.relPoints.herman = Math.min(300, state.relPoints.herman + 35);
-    playTone(780, 0.12);
-    showToast("Pak RT sangat senang diberi Kopi Tubruk favoritnya! (+35 Poin)");
-  } else if (item === 'cabai' && state.harvest.cabai > 0) {
-    state.harvest.cabai -= 1;
-    state.giftedToday.herman = true;
-    state.relPoints.herman = Math.min(300, state.relPoints.herman + 25);
-    playTone(740, 0.12);
-    showToast("Pak RT senang menerima Cabai Rawit segar! (+25 Poin)");
+function triggerMorningGossip() {
+  const hr = Math.floor(state.minutes / 60);
+  const min = Math.floor(state.minutes % 60);
+  const totalMins = hr * 60 + min;
+  if (totalMins < 6 * 60 || totalMins > 9 * 60 + 30) {
+    showToast("Ibu-Ibu Gosip Pagi hanya berkumpul pukul 06.00 – 09.30 di dekat lapak Wulan Sari!");
+    playTone(300, 0.08);
+    return;
   }
-  renderHermanModal();
+  state.minutes += 15;
+  state.gossipCountToday = (state.gossipCountToday || 0) + 1;
+  const gossips = [
+    "🗣️ Gosip Pagi: 'Vina Maharani & Damar Kusuma (Wild Card) sering muncul sore menjelang malam dengan misi berisiko tinggi!'",
+    "🗣️ Gosip Pagi: 'Pak RT Herman suka sekali Kopi Tubruk! Kalau sudah Lv.2 Ramah (100 poin), pintu rumahnya terbuka sampai jam 23.30.'",
+    "🗣️ Gosip Pagi: 'Kalau cuaca Hujan Badai, simpang jalan macet total—cepat buka RantauGo untuk ambil Jastip Kilat!'",
+    "🗣️ Gosip Pagi: 'Bulan ke-3 nanti Bulan Ramadhan! Siapkan bahan masakan untuk jualan Takjil sore (16.00–18.00) & Sahur Keliling!'",
+    "🗣️ Gosip Pagi: 'Kang Dedi punya Senter Kuning Modifikasi kalau kamu akrab dengannya—katanya bisa menyingkap misteri Gang Lampu Kuning!'"
+  ];
+  playTone(680, 0.1);
+  showToast(gossips[(state.gossipCountToday - 1) % gossips.length]);
+  updateHUD();
+}
+
+function triggerNightMystery() {
+  const hr = Math.floor(state.minutes / 60);
+  const hasLamp = state.rareItems.includes("senter_kuning");
+  const hasAmulet = state.rareItems.includes("liontin_malam");
+  const stamCost = hasAmulet ? 4 : 10;
+  if (!consumeStamina(stamCost)) return;
+  state.minutes += 25;
+  playTone(390, 0.14);
+
+  if (hr >= 22 || hr < 4) {
+    if (hasLamp) {
+      const clue = "Petunjuk Simpang Lama: 'Saksi terakhir terlihat di dekat Sumur Tua sebelum lampu kuning padam pukul 01.00.'";
+      if (!state.nightClues.includes(clue)) state.nightClues.push(clue);
+      showToast("🔦 Senter Kuning menyala! Petunjuk rahasia tercatat di BukuSaku HP!");
+    } else {
+      showToast("🕯️ Gang Lampu Kuning berkedip... Gelap sekali! Dapatkan Senter Kuning dari Secret Mission Kang Dedi.");
+    }
+  } else {
+    showToast("Gang Belakang tampak sepi di siang/sore hari. Kembali lagi lewat pukul 22.00 malam.");
+  }
+  if (state.minutes >= 26 * 60) passOutAtNight();
+  updateHUD();
+}
+
+// =========================================================================
+// INTERAKSI DETAIL 10 WARGA (SECRET MISSION) & 14 KANDIDAT (PERNIKAHAN)
+// =========================================================================
+function openCharacterModal(charId, isWarga) {
+  isPaused = true;
+  renderCharacterModal(charId, isWarga);
+  document.getElementById('npcModal').classList.add('active');
+  playTone(560, 0.08);
+}
+
+function renderCharacterModal(charId, isWarga) {
+  const person = isWarga ? WARGA_10.find(w => w.id === charId) : ALL_KANDIDAT.find(k => k.id === charId);
+  if (!person) return;
+  const pts = state.relPoints[charId] || 0;
+  const rel = getRelLevel(pts);
+  const talked = !!state.talkedToday[charId];
+  const gifted = !!state.giftedToday[charId];
+
+  if (isWarga) {
+    const missionDone = !!state.completedMissions[charId];
+    const canDoMission = pts >= person.reqPts && !missionDone;
+    document.getElementById('npcModalTitle').textContent = `🏘️ ${person.name} — Lv.${rel.lv} (${rel.title})`;
+    document.getElementById('npcModalBody').innerHTML = `
+      <div class="app-card">
+        <div><b>Peran:</b> ${person.role}</div>
+        <div style="font-size:11.5px; color:#fbbf24; margin-top:4px;">Poin Kedekatan: <b>${pts} / ${person.reqPts}</b> (Syarat Secret Mission: ${person.reqLvLabel})</div>
+        <div class="rel-bar"><div class="rel-fill" style="width:${Math.min(100, (pts / person.reqPts) * 100)}%;"></div></div>
+      </div>
+      <div class="app-card" style="border-color:${canDoMission ? '#22c55e' : '#334155'};">
+        <b>🗝️ Secret Mission: ${person.missionName}</b>
+        <div style="font-size:11.5px; color:#cbd5e1; margin:4px 0;">${person.missionDesc}</div>
+        <div style="font-size:11px; color:#4ade80;">Imbalan: Rp ${person.rewardMoney.toLocaleString('id-ID')} + ${person.rewardItemName}</div>
+        <div style="margin-top:8px;">
+          ${missionDone
+            ? `<span class="tag-up">✅ Secret Mission Selesai!</span>`
+            : `<button class="btn btn-success btn-sm" ${!canDoMission ? 'disabled' : ''} onclick="completeWargaMission('${charId}')">
+                ${canDoMission ? 'Jalankan Secret Mission Sekarang!' : `Terkunci (Butuh ${person.reqPts} Poin)`}
+              </button>`}
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" ${talked ? 'disabled' : ''} onclick="talkPerson('${charId}', true)">💬 ${talked ? 'Sudah Mengobrol' : 'Ngobrol (+15 Poin)'}</button>
+        <button class="btn btn-info btn-sm" ${(gifted || (state.giftsBag.kopi_tubruk || 0) <= 0) ? 'disabled' : ''} onclick="giftPerson('${charId}', true)">☕ Beri Kopi (+35 Poin • Stok: ${state.giftsBag.kopi_tubruk})</button>
+      </div>
+    `;
+  } else {
+    const canPropose = state.year >= 2 && state.houseLevel >= 2 && (state.cookedDishes['tumpeng_pernikahan'] || 0) >= 1 && pts >= 250 && !state.spouse;
+    document.getElementById('npcModalTitle').textContent = `${person.wild ? '🔥' : '💑'} ${person.name} — Lv.${rel.lv} (${rel.title})`;
+    document.getElementById('npcModalBody').innerHTML = `
+      <div class="app-card" style="${person.wild ? 'border-color:#f59e0b;' : ''}">
+        <div style="font-size:11.5px; color:#38bdf8;"><b>${person.origin}</b> • ${person.role}</div>
+        <p style="font-size:12px; color:#e2e8f0; margin:6px 0; line-height:1.5;">${person.desc}</p>
+        <div style="font-size:11.5px; color:#fbbf24;">❤️ Kesukaan: <b>${person.fav}</b></div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-top:4px;">Kedekatan: <b>${pts} / 300 Poin</b></div>
+        <div class="rel-bar"><div class="rel-fill" style="width:${Math.min(100, (pts / 300) * 100)}%;"></div></div>
+      </div>
+      ${person.wild ? `
+        <div class="app-card" style="border-color:#dc2626;">
+          <b>🎲 Jalur Wild Card Berisiko Tinggi</b>
+          <div style="font-size:11px; color:#cbd5e1; margin:4px 0;">Terima tawaran berisiko tinggi (taruhan pasar gelap / bongkar gadget rongsokan: peluang +Rp 150.000 atau rugi energi/kas).</div>
+          <button class="btn btn-danger btn-sm" onclick="doWildCardRisk('${charId}')">Ambil Misi Wild Card (-25 ⚡)</button>
+        </div>
+      ` : ''}
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        <button class="btn btn-primary btn-sm" ${talked ? 'disabled' : ''} onclick="talkPerson('${charId}', false)">💬 ${talked ? 'Sudah Mengobrol' : 'Ngobrol (+15 Poin)'}</button>
+        <button class="btn btn-info btn-sm" ${(gifted || (state.giftsBag.kopi_tubruk || 0) <= 0) ? 'disabled' : ''} onclick="giftPerson('${charId}', false)">🎁 Beri Hadiah (+35 Poin • Stok: ${state.giftsBag.kopi_tubruk})</button>
+      </div>
+      <div class="app-card">
+        <b>💍 Status Pernikahan (Syarat GDD: Tahun ke-2+, Rumah Upgrade 2+, Resep Khusus Pernikahan 5 Alat Masak)</b>
+        <div style="margin-top:6px;">
+          ${state.spouse === person.name
+            ? `<span class="tag-up">💖 Pasangan Hidupmu!</span>`
+            : `<button class="btn btn-vip btn-sm" ${!canPropose ? 'disabled' : ''} onclick="proposeCandidate('${person.name}')">
+                ${canPropose ? `💍 Lamar ${person.name} Sekarang!` : `Belum Memenuhi Syarat Lamaran (Thn ${state.year}/2 • Rumah Lv.${state.houseLevel}/2 • Poin ${pts}/250)`}
+              </button>`}
+        </div>
+      </div>
+    `;
+  }
+}
+
+function talkPerson(charId, isWarga) {
+  if (state.talkedToday[charId]) return;
+  state.talkedToday[charId] = true;
+  const petBonus = state.pet ? 5 : 0;
+  state.relPoints[charId] = Math.min(400, (state.relPoints[charId] || 0) + 15 + petBonus);
+  playTone(640, 0.08);
+  showToast(`Mengobrol akrab (+${15 + petBonus} Poin Kedekatan)!`);
+  renderCharacterModal(charId, isWarga);
+}
+
+function giftPerson(charId, isWarga) {
+  if (state.giftedToday[charId] || (state.giftsBag.kopi_tubruk || 0) <= 0) return;
+  state.giftsBag.kopi_tubruk -= 1;
+  state.giftedToday[charId] = true;
+  const syalBonus = state.rareItems.includes("syal_sulam") ? 15 : 0;
+  state.relPoints[charId] = Math.min(400, (state.relPoints[charId] || 0) + 35 + syalBonus);
+  playTone(780, 0.12);
+  showToast(`Hadiah diterima dengan senang hati (+${35 + syalBonus} Poin Kedekatan)!`);
+  renderCharacterModal(charId, isWarga);
+}
+
+function completeWargaMission(charId) {
+  const person = WARGA_10.find(w => w.id === charId);
+  if (!person || state.completedMissions[charId]) return;
+  if (!consumeStamina(15)) return;
+  state.completedMissions[charId] = true;
+  state.money += person.rewardMoney;
+  if (!state.rareItems.includes(person.rewardItemId)) {
+    state.rareItems.push(person.rewardItemId);
+  }
+  if (person.rewardItemId === "benih_cabai_emas") {
+    state.seeds.cabai_emas = (state.seeds.cabai_emas || 0) + 2;
+  }
+  playTone(920, 0.18);
+  showToast(`🎉 Secret Mission '${person.missionName}' selesai! +Rp ${person.rewardMoney.toLocaleString('id-ID')} & Barang Langka!`);
+  renderCharacterModal(charId, true);
+  updateHUD();
+}
+
+function doWildCardRisk(charId) {
+  if (!consumeStamina(25)) return;
+  state.minutes += 45;
+  if (Math.random() < 0.58) {
+    state.money += 150000;
+    state.relPoints[charId] = Math.min(400, (state.relPoints[charId] || 0) + 20);
+    playTone(880, 0.15);
+    showToast("🎲 Transaksi Wild Card berhasil! +Rp 150.000 & +20 Poin!");
+  } else {
+    const loss = Math.min(state.money, 60000);
+    state.money -= loss;
+    playTone(250, 0.16);
+    showToast(`🎲 Operasi Wild Card meleset! Kehilangan Rp ${loss.toLocaleString('id-ID')}.`);
+  }
+  renderCharacterModal(charId, false);
+  updateHUD();
+}
+
+function proposeCandidate(name) {
+  state.cookedDishes['tumpeng_pernikahan'] -= 1;
+  state.spouse = name;
+  playTone(980, 0.25);
+  showToast(`💍 Selamat! Kamu resmi menikah dengan ${name} di Kelurahan Rindang Jaya!`);
+  closeModal('npcModal');
+  updateHUD();
 }
 
 function tryEnterRtHouse() {
   const hr = Math.floor(state.minutes / 60);
   const min = Math.floor(state.minutes % 60);
   const isClosedNight = (hr === 23 && min >= 30) || hr >= 24 || hr < 6;
-
   if (isClosedNight) {
-    showToast("Sudah lewat pukul 23.30 malam! Rumah warga sudah tutup.");
+    showToast("Sudah lewat pukul 23.30 malam! Seluruh rumah warga otomatis terkunci.");
     playTone(240, 0.14);
     return;
   }
-  if (state.relPoints.herman < 100) {
-    showToast(`Pintu terkunci (${state.relPoints.herman}/100 Poin). Masih Lv. 1 Sebatas Kenal!`);
+  if ((state.relPoints.herman || 0) < 100) {
+    showToast(`Pintu terkunci (${state.relPoints.herman || 0}/100 Poin). Butuh minimal Ramah (Lv. 2)!`);
     playTone(280, 0.12);
     return;
   }
   switchMap('rt_house', 340, 325);
 }
 
-// --- FISHING MINIGAME (OPENS REWARD MODAL WITH X2 VIP / AD OPTION) ---
+// =========================================================================
+// FISHING MINIGAME (TANPA UMPAN)
+// =========================================================================
 let fishingTimer = null;
 let fishCursorPos = 0;
 let fishCursorDir = 1;
@@ -1859,7 +2260,7 @@ function startFishingMinigame() {
 
   document.getElementById('fishingModalTitle').textContent = `🎣 ${rod.name}`;
   document.getElementById('fishingRodRates').textContent =
-    `Peluang Tangkap: Lele ${rod.rates.lele}% | Nila ${rod.rates.nila}% | Gurame ${rod.rates.gurame}% | Patin Emas ${rod.rates.patin}%`;
+    `Lele ${rod.rates.lele}% | Nila ${rod.rates.nila}% | Gabus ${rod.rates.gabus}% | Ikan Mas ${rod.rates.ikan_mas}% | Gurame ${rod.rates.gurame}% | Patin ${rod.rates.patin}%`;
 
   document.getElementById('fishingModal').classList.add('active');
   playTone(520, 0.1);
@@ -1881,9 +2282,16 @@ function cancelFishing() {
 function rollFishByRodTier() {
   const rates = ROD_TIERS[state.rodLevel].rates;
   const r = Math.random() * 100;
-  if (r < rates.patin) return FISH_DB[3];
-  if (r < rates.patin + rates.gurame) return FISH_DB[2];
-  if (r < rates.patin + rates.gurame + rates.nila) return FISH_DB[1];
+  let acc = rates.patin;
+  if (r < acc) return FISH_DB[5];
+  acc += rates.gurame;
+  if (r < acc) return FISH_DB[4];
+  acc += rates.ikan_mas;
+  if (r < acc) return FISH_DB[3];
+  acc += rates.gabus;
+  if (r < acc) return FISH_DB[2];
+  acc += rates.nila;
+  if (r < acc) return FISH_DB[1];
   return FISH_DB[0];
 }
 
@@ -1913,7 +2321,9 @@ function hookFishNow() {
   }
 }
 
-// --- BAG / TAS SYSTEM ---
+// =========================================================================
+// BAG / TAS SYSTEM
+// =========================================================================
 function openBagModal() {
   if (!state) return;
   isPaused = true;
@@ -1923,23 +2333,30 @@ function openBagModal() {
 }
 
 function renderBagModal() {
+  const bagInfo = BAG_TIERS[state.bagLevel];
+  document.getElementById('bagModalTitle').textContent = `🎒 ${bagInfo.name}`;
   const body = document.getElementById('bagModalBody');
-  const seedRows = Object.keys(CROPS_DB).map(k => {
-    const c = CROPS_DB[k];
-    return `<div>${c.icon} Bibit ${c.name}: <b>${state.seeds[k] || 0}</b></div>`;
-  }).join('');
 
-  const harvestRows = Object.keys(CROPS_DB).map(k => {
-    const c = CROPS_DB[k];
-    return `<div>${c.icon} Panen ${c.name}: <b>${state.harvest[k] || 0} buah</b></div>`;
-  }).join('');
+  const seedRows = Object.keys(CROPS_DB).map(k => `<div>${CROPS_DB[k].icon} ${CROPS_DB[k].name}: <b>${state.seeds[k] || 0}</b></div>`).join('');
+  const harvestRows = Object.keys(CROPS_DB).map(k => `<div>${CROPS_DB[k].icon} ${CROPS_DB[k].name}: <b>${state.harvest[k] || 0}</b></div>`).join('');
 
   const fishRows = FISH_DB.map(f => {
     const qty = state.fishBag[f.id] || 0;
     return `
-      <div class="app-row" style="margin-top:6px;">
-        <div>${f.icon} ${f.name}: <b>${qty}</b> <span style="font-size:11px; color:#94a3b8;">(Masak/Santap: +25 Stamina)</span></div>
+      <div class="app-row" style="margin-top:5px;">
+        <div>${f.icon} ${f.name}: <b>${qty}</b></div>
         <button class="btn btn-success btn-sm" ${qty <= 0 ? 'disabled' : ''} onclick="eatFishFromBag('${f.id}')">Santap (+25 ⚡)</button>
+      </div>
+    `;
+  }).join('');
+
+  const dishRows = RECIPES_DB.map(r => {
+    const qty = state.cookedDishes[r.id] || 0;
+    if (qty <= 0) return '';
+    return `
+      <div class="app-row" style="margin-top:5px;">
+        <div>${r.icon} ${r.name}: <b>${qty}</b></div>
+        <button class="btn btn-primary btn-sm" onclick="eatDishFromBag('${r.id}')">Makan (+${r.stamina} ⚡)</button>
       </div>
     `;
   }).join('');
@@ -1947,21 +2364,22 @@ function renderBagModal() {
   body.innerHTML = `
     <div class="app-card">
       <b>🌱 Bibit Tanaman</b>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; font-size:12px;">
-        ${seedRows}
-      </div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; font-size:11.5px;">${seedRows}</div>
     </div>
     <div class="app-card">
-      <b>🧺 Hasil Panen Kebun (Jual di Lapak Pasar)</b>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; font-size:12px;">
-        ${harvestRows}
-      </div>
+      <b>🧺 Hasil Panen Kebun</b>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; font-size:11.5px;">${harvestRows}</div>
     </div>
     <div class="app-card">
-      <b>🐟 Hasil Tangkapan Ikan &amp; Barang Bawaan</b>
+      <b>🍛 Masakan Siap Santap &amp; Sambal Pusaka</b>
+      ${dishRows || '<div style="font-size:11px; color:#94a3b8; margin-top:4px;">Belum ada masakan matang di tas.</div>'}
+      ${state.rareItems.includes("sambal_pusaka") ? `<div class="app-row" style="margin-top:6px;"><div>🔥 Sambal Pusaka Bu Siti (Abadi)</div><button class="btn btn-vip btn-sm" onclick="useSambalPusaka()">Cicipi (+40 ⚡)</button></div>` : ''}
+    </div>
+    <div class="app-card">
+      <b>🐟 Hasil Tangkapan Ikan</b>
       ${fishRows}
-      <div style="margin-top:8px; padding-top:8px; border-top:1px solid #334155; font-size:12px;">
-        ☕ Kopi Tubruk (Hadiah Pak RT): <b>${state.giftsBag.kopi_tubruk || 0}</b> • 💧 Air Gembor: <b>${state.water}/${state.maxWater}</b>
+      <div style="margin-top:8px; padding-top:8px; border-top:1px solid #334155; font-size:11.5px;">
+        ☕ Kopi Hadiah: <b>${state.giftsBag.kopi_tubruk || 0}</b> • 🗑️ Makanan Basi: <b style="color:${(state.spoiledFood || 0) > 0 ? '#f87171' : '#4ade80'};">${state.spoiledFood || 0}</b>
       </div>
     </div>
   `;
@@ -1979,7 +2397,29 @@ function eatFishFromBag(fishId) {
   updateHUD();
 }
 
-// --- SMARTPHONE APPS ---
+function eatDishFromBag(recipeId) {
+  const qty = state.cookedDishes[recipeId] || 0;
+  if (qty <= 0) return;
+  const r = RECIPES_DB.find(x => x.id === recipeId);
+  state.cookedDishes[recipeId] = qty - 1;
+  state.stamina = Math.min(state.maxStamina, state.stamina + r.stamina);
+  playTone(760, 0.12);
+  showToast(`Menyantap ${r.name} (+${r.stamina} Stamina)!`);
+  renderBagModal();
+  updateHUD();
+}
+
+function useSambalPusaka() {
+  state.stamina = Math.min(state.maxStamina, state.stamina + 40);
+  playTone(820, 0.12);
+  showToast("🔥 Sambal Pusaka Bu Siti memulihkan +40 Stamina!");
+  renderBagModal();
+  updateHUD();
+}
+
+// =========================================================================
+// 7 APLIKASI SMARTPHONE (RindangChat, RantauPay, RindangMaps, InfoCuaca & Agenda, BukuSaku, RantauGo, RantauMart)
+// =========================================================================
 function openPhone() {
   isPaused = true;
   document.getElementById('phoneModal').classList.add('active');
@@ -1997,10 +2437,61 @@ function switchPhoneTab(tab) {
 
 function renderPhoneApp() {
   if (!state) return;
-  document.getElementById('phoneHeaderInfo').textContent = `📱 RindangOS • ${formatTime(state.minutes)} • Rp ${state.money.toLocaleString('id-ID')}`;
+  document.getElementById('phoneHeaderInfo').textContent = `📱 RindangOS • Thn ${state.year} Bln ${state.month} Tgl ${state.day} • ${formatTime(state.minutes)}`;
   const body = document.getElementById('phoneBody');
 
-  if (activePhoneTab === 'pay') {
+  if (activePhoneTab === 'chat') {
+    const targetCandidates = state.gender === 'Cowok' ? KANDIDAT_CEWEK : KANDIDAT_COWOK;
+    const otherCandidates = state.gender === 'Cowok' ? KANDIDAT_COWOK : KANDIDAT_CEWEK;
+
+    const candCards = targetCandidates.map(k => {
+      const pts = state.relPoints[k.id] || 0;
+      const rel = getRelLevel(pts);
+      return `
+        <div class="app-row" style="padding:7px 0; border-bottom:1px solid #334155;">
+          <div>
+            <b>${k.name}</b> <span class="pill-tag">${k.origin}</span>
+            <div style="font-size:11px; color:#94a3b8;">${k.role} • Lv.${rel.lv} ${rel.title} (${pts} pts)</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="closeModal('phoneModal'); openCharacterModal('${k.id}', false);">Interaksi</button>
+        </div>
+      `;
+    }).join('');
+
+    const wargaCards = WARGA_10.map(w => {
+      const pts = state.relPoints[w.id] || 0;
+      const rel = getRelLevel(pts);
+      const done = !!state.completedMissions[w.id];
+      return `
+        <div class="app-row" style="padding:7px 0; border-bottom:1px solid #334155;">
+          <div>
+            <b>${w.name}</b> <span style="font-size:11px; color:#94a3b8;">• ${w.role}</span>
+            <div style="font-size:11px; color:#fbbf24;">Lv.${rel.lv} (${pts}/${w.reqPts} pts) • Misi: ${done ? '✅ Selesai' : w.missionName}</div>
+          </div>
+          <button class="btn btn-info btn-sm" onclick="closeModal('phoneModal'); openCharacterModal('${w.id}', true);">Detail</button>
+        </div>
+      `;
+    }).join('');
+
+    const otherList = otherCandidates.map(o => `<span class="pill-tag">${o.name}</span>`).join(' ');
+
+    body.innerHTML = `
+      <div class="app-card">
+        <b>💑 7 Kandidat Pasangan Utama (Untuk Karakter ${state.gender})</b>
+        <div style="font-size:11px; color:#94a3b8; margin-bottom:4px;">Ketuk 'Interaksi' untuk mengobrol, memberi hadiah, misi Wild Card, atau melamar.</div>
+        ${candCards}
+      </div>
+      <div class="app-card">
+        <b>🏘️ 10 Warga Kelurahan Rindang Jaya &amp; Secret Mission</b>
+        ${wargaCards}
+      </div>
+      <div class="app-card">
+        <b>👥 7 Warga/Kandidat Jalur Lainnya (Total 14 Kandidat Terdaftar)</b>
+        <div style="margin-top:6px; line-height:1.8;">${otherList}</div>
+      </div>
+    `;
+  } else if (activePhoneTab === 'pay') {
+    const hInfo = HOUSE_TIERS[state.houseLevel];
     body.innerHTML = `
       <div class="app-card">
         <div class="app-row">
@@ -2012,59 +2503,102 @@ function renderPhoneApp() {
             ${state.isVip ? '👑 VIP Aktif' : '👑 Langganan VIP'}
           </button>
         </div>
-        <div style="font-size:11.5px; color:#cbd5e1; margin-top:4px;">Sewa mulai aktif <b>Tanggal 5 bulan depan (Bulan 2)</b> &amp; setiap Tanggal 5 (bisa dicicil bertahap).</div>
+        <div style="font-size:11px; color:#cbd5e1;">Status Properti: <b>${hInfo.name}</b> ${state.spouse ? `• Pasangan: <b>${state.spouse}</b>` : ''}</div>
       </div>
       <div class="app-card">
         <div class="app-row">
           <div>
-            <b>Tagihan Sewa Kontrakan</b>
+            <b>Tagihan Sewa Kontrakan (Setiap Tanggal 5)</b>
             <div style="font-size:11.5px; color:#fbbf24;">Sisa Tagihan: Rp ${state.rentDue.toLocaleString('id-ID')}</div>
-            <div style="font-size:11px; color:${state.rentArrearsMonths >= 2 ? '#f87171' : '#94a3b8'};">Status Tunggakan: <b>${state.rentArrearsMonths} / 3 Bulan</b></div>
+            <div style="font-size:11px; color:${state.rentArrearsMonths >= 2 ? '#f87171' : '#94a3b8'};">
+              ${state.houseLevel > 0 ? 'Bebas Sewa Selamanya (Hak Milik)!' : `Tunggakan: ${state.rentArrearsMonths} / 3 Bulan (3 Bulan = Diusir / Game Over)`}
+            </div>
           </div>
           <div style="display:flex; flex-direction:column; gap:6px;">
-            <button class="btn btn-primary btn-sm" onclick="payRent(50000)">Cicil Rp 50.000</button>
-            <button class="btn btn-success btn-sm" onclick="payRent(state.rentDue)">Lunasi Semua</button>
+            <button class="btn btn-primary btn-sm" ${state.rentDue <= 0 ? 'disabled' : ''} onclick="payRent(50000)">Cicil Rp 50.000</button>
+            <button class="btn btn-success btn-sm" ${state.rentDue <= 0 ? 'disabled' : ''} onclick="payRent(state.rentDue)">Lunasi Semua</button>
           </div>
         </div>
       </div>
     `;
   } else if (activePhoneTab === 'maps') {
-    const hRel = getRelLevel(state.relPoints.herman);
+    const isStorm = state.weather.id === 'badai';
     body.innerHTML = `
       <div class="app-card">
-        <b>🗺️ Peta Zona &amp; Status Sosial Kelurahan</b>
-        <div style="font-size:12px; color:#cbd5e1; line-height:1.65; margin-top:6px;">
-          • <b>Halaman Rumah:</b> Kebun 12 petak (mini-game cabut panen ke keranjang + opsi X2).<br/>
-          • <b>Pasar &amp; Gang Asri:</b> Lapak Pasar (Jual panen/ikan &amp; Upgrade Joran Pancing). Kedekatan Pak RT Herman: <b>Lv.${hRel.lv} (${state.relPoints.herman}/100 Poin)</b>.<br/>
-          • <b>Dermaga Sungai:</b> Spot memancing tanpa umpan (${ROD_TIERS[state.rodLevel].name}) + opsi X2 hasil tangkapan.
+        <b>🗺️ RindangMaps &amp; Radar Lalu Lintas Simpang Utama</b>
+        <div style="font-size:12px; margin:6px 0; color:${isStorm ? '#f87171' : '#4ade80'};">
+          Status Simpang Jalan Real-Time: <b>${isStorm ? '🔴 MACET TOTAL (Peluang Jastip Kilat di RantauGo!)' : '🟢 Lancar / Ramai Terkendali'}</b>
+        </div>
+        <div style="font-size:11.5px; color:#cbd5e1; line-height:1.65;">
+          • <b>Halaman &amp; Dalam Rumah Pemain:</b> Kebun 12 petak, Sumur Tua, Tong Sampah, Dapur 5 Alat Masak, Kulkas &amp; Lemari.<br/>
+          • <b>Pasar &amp; Gang Asri:</b> Lapak Sayur Wulan Sari, Ibu-Ibu Gosip Pagi (06.00–09.30), Pak RT Herman &amp; Rumah Pak RT (06.00–23.29).<br/>
+          • <b>Dermaga Sungai Pemancingan:</b> Spot memancing tanpa umpan (${ROD_TIERS[state.rodLevel].name}).<br/>
+          • <b>Gang Belakang / Malam:</b> Area misteri 'Saksi di Simpang Lama' (aktif lewat tengah malam).
         </div>
       </div>
     `;
   } else if (activePhoneTab === 'weather') {
+    const mData = MONTHS_INFO[state.month];
     const modClass = state.marketMod > 1 ? 'tag-up' : (state.marketMod < 1 ? 'tag-down' : 'tag-norm');
     body.innerHTML = `
       <div class="app-card">
-        <b>Prakiraan Cuaca Hari Ini (Tgl ${state.day})</b>
-        <div style="font-size:16px; margin-top:4px;">${state.weather.label}</div>
-        <div style="font-size:11.5px; color:#94a3b8; margin-top:4px;">
-          ${state.weather.rain ? "Hujan menyiram kebun secara otomatis hari ini!" : "Cuaca kering — siram tanaman dengan air sumur."}
+        <b>📖 Alur Cerita Aktif:</b>
+        <div style="font-size:11.5px; color:#fbbf24; margin-top:3px;">${getStoryStageInfo()}</div>
+      </div>
+      <div class="app-card">
+        <b>🌦️ Cuaca Harian &amp; Harga Pasar Mingguan (Reset Senin)</b>
+        <div style="font-size:13px; margin:4px 0;">Cuaca Hari Ini: <b>${state.weather.label}</b></div>
+        <div class="${modClass}" style="font-size:12.5px;">Pasar Minggu Ini: ${state.marketLabel}</div>
+      </div>
+      <div class="app-card">
+        <b>📅 Kalender Siklus 4 Bulan — ${mData.name}</b>
+        <div style="font-size:11px; color:#94a3b8; margin:3px 0 6px;">${mData.desc}</div>
+        <div style="font-size:11.5px; color:#e2e8f0; line-height:1.55;">
+          ${mData.events.map(ev => `• ${ev}`).join('<br/>')}
+        </div>
+        <div style="margin-top:8px; padding-top:6px; border-top:1px solid #334155;">
+          <b style="font-size:11px; color:#38bdf8;">🎲 Event Acak Bulan Ini:</b>
+          <div style="font-size:11px; color:#cbd5e1; margin-top:3px;">
+            ${state.monthlyRandomEvents.map(ev => `• ${ev}`).join('<br/>')}
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (activePhoneTab === 'saku') {
+    body.innerHTML = `
+      <div class="app-card">
+        <b>🍳 Ensiklopedia Resep Masakan Indonesia</b>
+        <div style="font-size:11.5px; color:#cbd5e1; margin-top:5px; line-height:1.6;">
+          ${RECIPES_DB.map(r => `• ${r.icon} <b>${r.name}</b> (Syarat ${r.reqTools} Alat Masak, Bahan: ${CROPS_DB[r.reqCrop].name}, +${r.stamina} ⚡)`).join('<br/>')}
         </div>
       </div>
       <div class="app-card">
-        <b>Fluktuasi Harga Pasar Mingguan (Reset Tiap Senin)</b>
-        <div class="${modClass}" style="font-size:14px; margin:4px 0;">${state.marketLabel}</div>
-        <div style="font-size:11.5px; color:#cbd5e1;">
-          Harga jual normal 1x petik Cabai (4 buah): <b>Rp 18.000</b> (atau <b>Rp 36.000</b> jika X2), dan pohonnya terus berbuah tiap 3 hari!
+        <b>🐟 Ensiklopedia Ikan Sungai Rindang</b>
+        <div style="font-size:11.5px; color:#cbd5e1; margin-top:5px; line-height:1.6;">
+          ${FISH_DB.map(f => `• ${f.icon} <b>${f.name}</b> — ${f.rarity} (Jual Normal: Rp ${f.baseSell.toLocaleString('id-ID')})`).join('<br/>')}
+        </div>
+      </div>
+      <div class="app-card">
+        <b>🕯️ Jurnal Misteri Malam &amp; Barang Langka</b>
+        <div style="font-size:11.5px; color:#fbbf24; margin-top:4px;">
+          Barang Langka: ${state.rareItems.length > 0 ? state.rareItems.join(', ') : 'Belum ada'}<br/>
+          Catatan Misteri: ${state.nightClues.length > 0 ? state.nightClues.join(' | ') : 'Belum ditemukan petunjuk malam.'}
         </div>
       </div>
     `;
   } else if (activePhoneTab === 'go') {
     const isStorm = state.weather.id === 'badai';
+    const hr = Math.floor(state.minutes / 60);
+    const isRamadhan = state.month === 3;
+    const isNgabuburit = isRamadhan && hr >= 16 && hr < 18;
+    const isSahur = isRamadhan && (hr === 1 || hr === 2);
+    const isLebaran = isRamadhan && state.day === 30;
+
     body.innerHTML = `
       <div class="app-card app-row">
         <div>
-          <b>🛵 Kerja Shift Harian Kota</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Memakan waktu 4 jam &amp; 40 Stamina. Gaji Rp 45.000.</div>
+          <b>🛵 Kerja Shift Harian Kota (Kasir / Sortir Gudang)</b>
+          <div style="font-size:11px; color:#94a3b8;">Memakan 4 jam &amp; 40 Stamina. Gaji Rp 55.000.</div>
         </div>
         <button class="btn btn-primary btn-sm" ${state.workedToday ? 'disabled' : ''} onclick="doDailyShift()">
           ${state.workedToday ? 'Selesai Hari Ini' : 'Ambil Shift'}
@@ -2073,70 +2607,81 @@ function renderPhoneApp() {
       <div class="app-card app-row" style="border-color:${isStorm ? '#f59e0b' : '#334155'};">
         <div>
           <b>⚡ Jastip Kilat Simpang Macet</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Muncul saat Hujan Badai (+Rp 70.000, -35 Stamina, +2 Jam).</div>
+          <div style="font-size:11px; color:#94a3b8;">Terbuka saat Hujan Badai / Macet Total (+Rp 85.000, -35 ⚡, +2 Jam).</div>
         </div>
         <button class="btn btn-success btn-sm" ${!isStorm ? 'disabled' : ''} onclick="doJastipKilat()">
-          ${isStorm ? 'Ambil Jastip!' : 'Menunggu Macet'}
+          ${isStorm ? 'Terobos Macet!' : 'Menunggu Macet'}
         </button>
       </div>
-    `;
-  } else if (activePhoneTab === 'chat') {
-    const wargaHtml = WARGA_10.map(w => {
-      const pts = state.relPoints[w.id] || 0;
-      const rel = getRelLevel(pts);
-      return `
-        <div class="app-row" style="padding:6px 0; border-bottom:1px solid #334155;">
-          <div><b>${w.name}</b> <span style="color:#94a3b8; font-size:11px;">• ${w.role}</span></div>
-          <div style="font-size:11px; color:#fbbf24;">Lv.${rel.lv} (${pts} pts)</div>
+      <div class="app-card" style="border-color:${isRamadhan ? '#22c55e' : '#334155'};">
+        <b>🕌 Agenda Khusus Bulan 3 (Ramadhan &amp; Idul Fitri)</b>
+        <div style="font-size:11px; color:#cbd5e1; margin:4px 0 8px;">
+          Status Kalender: <b>${isRamadhan ? `Bulan 3 Ramadhan • Tgl ${state.day}` : `Sekarang Bulan ${state.month} (Akan aktif di Bulan 3)`}</b>
         </div>
-      `;
-    }).join('');
-
-    const kandidatHtml = KANDIDAT_14.map(k => {
-      const pts = state.relPoints[k.id] || 0;
-      const rel = getRelLevel(pts);
-      const canGift = !state.giftedToday[k.id] && (state.giftsBag.kopi_tubruk || 0) > 0;
-      return `
-        <div class="app-row" style="padding:6px 0; border-bottom:1px solid #334155;">
-          <div>
-            <b>${k.name}</b> <span style="color:#38bdf8; font-size:11px;">[${k.tag}]</span>
-            <div style="font-size:11px; color:#94a3b8;">Lv.${rel.lv} ${rel.title} (${pts} pts)</div>
-          </div>
-          <div style="display:flex; gap:5px;">
-            <button class="btn btn-primary btn-sm" ${state.talkedToday[k.id] ? 'disabled' : ''} onclick="chatRosterPerson('${k.id}', '${k.name}')">
-              ${state.talkedToday[k.id] ? 'Disapa' : 'Sapa (+10)'}
-            </button>
-            <button class="btn btn-success btn-sm" ${!canGift ? 'disabled' : ''} onclick="giftRosterPerson('${k.id}', '${k.name}')">
-              Kado (+25)
-            </button>
-          </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" ${(!isNgabuburit || state.ramadhanActionToday) ? 'disabled' : ''} onclick="doRamadhanEvent('takjil')">
+            🍧 Ngabuburit &amp; Jual Takjil (16.00–18.00)
+          </button>
+          <button class="btn btn-info btn-sm" ${(!isSahur || state.ramadhanActionToday) ? 'disabled' : ''} onclick="doRamadhanEvent('sahur')">
+            🥁 Sahur Keliling Pemuda (01.00–02.00)
+          </button>
+          <button class="btn btn-vip btn-sm" ${(!isLebaran || state.ramadhanActionToday) ? 'disabled' : ''} onclick="doRamadhanEvent('lebaran')">
+            🌙 Silaturahmi Idul Fitri &amp; THR (Tgl 30)
+          </button>
         </div>
-      `;
-    }).join('');
-
-    body.innerHTML = `
-      <div class="app-card">
-        <b>💑 14 Kandidat Pasangan Rindang Jaya (Termasuk Wild Card)</b>
-        <div style="margin-top:6px;">${kandidatHtml}</div>
-      </div>
-      <div class="app-card">
-        <b>🏘️ 10 Warga Kelurahan Rindang Jaya</b>
-        <div style="margin-top:6px;">${wargaHtml}</div>
       </div>
     `;
   } else if (activePhoneTab === 'mart') {
+    const hTier = HOUSE_TIERS[state.houseLevel];
+    const wTier = WATERING_TIERS[state.wateringLevel];
+    const bTier = BAG_TIERS[state.bagLevel];
+
+    const petSection = state.pet
+      ? `<div style="color:#4ade80; font-size:11.5px;">✅ Pet Aktif di Rumah: <b>${state.pet.icon} ${state.pet.name}</b> (Bonus stamina tidur, jaga kebun dari tikus, bawa hadiah pagi, &amp; percepat affinity).</div>`
+      : `<div style="display:grid; grid-template-columns:repeat(2,1fr); gap:5px; margin-top:6px;">
+          ${PET_BREEDS.map(p => `<button class="btn btn-secondary btn-sm" onclick="adoptPet('${p.id}')">${p.icon} ${p.name} (Rp 120rb)</button>`).join('')}
+        </div>`;
+
     body.innerHTML = `
-      <div class="app-card app-row">
-        <div>
-          <b>🍛 Nasi Bungkus &amp; Es Teh Warung Bu Siti</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Pesan antar cepat pulihkan +45 Stamina (Rp 18.000).</div>
+      <div class="app-card">
+        <div class="app-row">
+          <div>
+            <b>🏠 Properti &amp; Konstruksi Rumah 3 Hari</b>
+            <div style="font-size:11px; color:#fbbf24;">Saat Ini: ${hTier.name}</div>
+            <div style="font-size:11px; color:#94a3b8;">
+              ${state.houseUpgradeDaysLeft > 0 ? `👷 Sedang dikerjakan tukang bangunan (sisa ${state.houseUpgradeDaysLeft} hari)` : hTier.nextLabel}
+            </div>
+          </div>
+          ${state.houseLevel < 3 && state.houseUpgradeDaysLeft === 0 ? `
+            <button class="btn btn-vip btn-sm" onclick="orderHouseUpgrade()">Pesan (Rp ${hTier.cost.toLocaleString('id-ID')})</button>
+          ` : ''}
         </div>
-        <button class="btn btn-success btn-sm" onclick="buyFood()">Pesan &amp; Makan</button>
       </div>
       <div class="app-card">
-        <div style="font-size:11.5px; color:#cbd5e1;">
-          💡 Kunjungi <b>Lapak Pasar Rindang</b> untuk membeli bibit, kopi tubruk kesukaan Pak RT, dan meng-upgrade Joran Pancing!
+        <div class="app-row">
+          <div>
+            <b>🚿 Alat Siram &amp; Sprinkler Otomatis</b>
+            <div style="font-size:11px; color:#94a3b8;">Saat Ini: ${wTier.name}</div>
+          </div>
+          ${state.wateringLevel < 4 ? `
+            <button class="btn btn-info btn-sm" onclick="upgradeWateringTool()">Upgrade Lv.${state.wateringLevel + 1} (Rp ${WATERING_TIERS[state.wateringLevel + 1].cost.toLocaleString('id-ID')})</button>
+          ` : `<span class="tag-up">Sprinkler Aktif</span>`}
         </div>
+      </div>
+      <div class="app-card">
+        <div class="app-row">
+          <div>
+            <b>🎒 Kapasitas Tas Ransel</b>
+            <div style="font-size:11px; color:#94a3b8;">Saat Ini: ${bTier.name}</div>
+          </div>
+          ${state.bagLevel < 3 ? `
+            <button class="btn btn-primary btn-sm" onclick="upgradeBagTool()">Upgrade Lv.${state.bagLevel + 1} (Rp ${BAG_TIERS[state.bagLevel + 1].cost.toLocaleString('id-ID')})</button>
+          ` : `<span class="tag-up">Tas Maksimal</span>`}
+        </div>
+      </div>
+      <div class="app-card">
+        <b>🐾 Adopsi 1 Pet (5 Ras Kucing / 5 Ras Anjing — Buff Sama Rata)</b>
+        ${petSection}
       </div>
     `;
   }
@@ -2160,10 +2705,10 @@ function doDailyShift() {
   if (state.stamina < 40) { showToast("Stamina tidak cukup (butuh 40)!"); return; }
   state.stamina -= 40;
   state.minutes += 240;
-  state.money += 45000;
+  state.money += 55000;
   state.workedToday = true;
   playTone(780, 0.12);
-  showToast("Shift kerja selesai! Gaji +Rp 45.000.");
+  showToast("Shift kerja harian selesai! Gaji +Rp 55.000.");
   if (state.minutes >= 26 * 60) { passOutAtNight(); return; }
   renderPhoneApp();
   updateHUD();
@@ -2173,25 +2718,88 @@ function doJastipKilat() {
   if (state.stamina < 35) { showToast("Stamina tidak cukup (butuh 35)!"); return; }
   state.stamina -= 35;
   state.minutes += 120;
-  state.money += 70000;
+  state.money += 85000;
   playTone(860, 0.14);
-  showToast("Jastip Kilat berhasil menembus macet! +Rp 70.000.");
+  showToast("Jastip Kilat berhasil menembus simpang macet! +Rp 85.000.");
   if (state.minutes >= 26 * 60) { passOutAtNight(); return; }
   renderPhoneApp();
   updateHUD();
 }
 
-function buyFood() {
-  if (state.money < 18000) { showToast("Uang tidak cukup!"); return; }
-  state.money -= 18000;
-  state.stamina = Math.min(state.maxStamina, state.stamina + 45);
-  playTone(700, 0.1);
-  showToast("Makan siang selesai! +45 Stamina.");
+function doRamadhanEvent(kind) {
+  state.ramadhanActionToday = true;
+  if (kind === 'takjil') {
+    state.money += 95000;
+    state.minutes += 60;
+    showToast("🍧 Ngabuburit & Jualan Takjil rame pembeli! +Rp 95.000 & +10 Kedekatan Warga!");
+  } else if (kind === 'sahur') {
+    state.stamina = Math.min(state.maxStamina, state.stamina + 30);
+    showToast("🥁 Sahur Keliling bersama pemuda kelurahan! +30 Stamina & +15 Kedekatan!");
+  } else if (kind === 'lebaran') {
+    state.money += 250000;
+    showToast("🌙 Selamat Hari Raya Idul Fitri! Menerima Amplop THR +Rp 250.000 & bingkisan!");
+  }
+  Object.keys(state.relPoints).forEach(id => { state.relPoints[id] = Math.min(400, state.relPoints[id] + 10); });
+  playTone(880, 0.16);
   renderPhoneApp();
   updateHUD();
 }
 
-// --- HUD & TOAST ---
+function orderHouseUpgrade() {
+  if (state.houseLevel >= 3 || state.houseUpgradeDaysLeft > 0) return;
+  const cost = HOUSE_TIERS[state.houseLevel].cost;
+  if (state.money < cost) { showToast(`Uang tidak cukup! Butuh Rp ${cost.toLocaleString('id-ID')}.`); return; }
+  state.money -= cost;
+  state.houseUpgradeTarget = state.houseLevel + 1;
+  state.houseUpgradeDaysLeft = 3;
+  playTone(820, 0.16);
+  showToast("👷 Konstruksi dimulai! Tukang bangunan akan bekerja di halaman selama 3 hari (mulai 07.00 pagi).");
+  renderPhoneApp();
+  updateHUD();
+}
+
+function upgradeWateringTool() {
+  if (state.wateringLevel >= 4) return;
+  const nextLv = state.wateringLevel + 1;
+  const cost = WATERING_TIERS[nextLv].cost;
+  if (state.money < cost) { showToast(`Uang tidak cukup! Butuh Rp ${cost.toLocaleString('id-ID')}.`); return; }
+  state.money -= cost;
+  state.wateringLevel = nextLv;
+  state.water = WATERING_TIERS[nextLv].maxWater;
+  playTone(800, 0.14);
+  showToast(`Alat siram di-upgrade ke ${WATERING_TIERS[nextLv].name}!`);
+  renderPhoneApp();
+  updateHUD();
+}
+
+function upgradeBagTool() {
+  if (state.bagLevel >= 3) return;
+  const nextLv = state.bagLevel + 1;
+  const cost = BAG_TIERS[nextLv].cost;
+  if (state.money < cost) { showToast(`Uang tidak cukup! Butuh Rp ${cost.toLocaleString('id-ID')}.`); return; }
+  state.money -= cost;
+  state.bagLevel = nextLv;
+  playTone(760, 0.14);
+  showToast(`Tas di-upgrade ke ${BAG_TIERS[nextLv].name}!`);
+  renderPhoneApp();
+  updateHUD();
+}
+
+function adoptPet(petId) {
+  if (state.pet) { showToast("Maksimal 1 pet di rumah agar performa ringan!"); return; }
+  if (state.money < 120000) { showToast("Saldo kas tidak cukup (butuh Rp 120.000)!"); return; }
+  const chosen = PET_BREEDS.find(p => p.id === petId);
+  state.money -= 120000;
+  state.pet = chosen;
+  playTone(860, 0.15);
+  showToast(`🐾 ${chosen.icon} ${chosen.name} resmi diadopsi dan kini bermain di halaman rumah!`);
+  renderPhoneApp();
+  updateHUD();
+}
+
+// =========================================================================
+// HUD, TOAST, JOYSTICK & KEYBOARD
+// =========================================================================
 function formatTime(totalMins) {
   const h = Math.floor(totalMins / 60) % 24;
   const m = Math.floor(totalMins % 60);
@@ -2211,18 +2819,19 @@ function updateHUD() {
   document.getElementById('hudMoney').textContent = `💰 Rp ${state.money.toLocaleString('id-ID')}`;
   document.getElementById('staminaFill').style.width = `${(state.stamina / state.maxStamina) * 100}%`;
   document.getElementById('staminaText').textContent = Math.round(state.stamina);
+  document.getElementById('hudWaterTool').textContent = `💧 Air Lv.${state.wateringLevel} (${state.water}/${WATERING_TIERS[state.wateringLevel].maxWater})`;
   document.getElementById('hudRod').textContent = `🎣 Joran Lv.${state.rodLevel}`;
-  document.getElementById('hudWater').textContent = `💧 Air: ${state.water}/${state.maxWater}`;
   document.getElementById('cntBayam').textContent = state.seeds.bayam || 0;
   document.getElementById('cntKangkung').textContent = state.seeds.kangkung || 0;
   document.getElementById('cntCabai').textContent = state.seeds.cabai || 0;
   document.getElementById('cntTomat').textContent = state.seeds.tomat || 0;
   document.getElementById('cntMelon').textContent = state.seeds.melon || 0;
+  document.getElementById('cntCabaiEmas').textContent = state.seeds.cabai_emas || 0;
 
   const vipBtn = document.getElementById('hudVipBtn');
   vipBtn.textContent = state.isVip ? "👑 VIP Aktif" : "👑 Non-VIP";
   vipBtn.style.borderColor = state.isVip ? "#fef08a" : "#f59e0b";
-  vipBtn.style.background = state.isVip ? "rgba(202, 138, 4, 0.35)" : "rgba(15, 23, 42, 0.88)";
+  vipBtn.style.background = state.isVip ? "rgba(202, 138, 4, 0.35)" : "rgba(15, 23, 42, 0.9)";
 
   document.getElementById('seedSelector').style.display = state.currentMap === 'yard' ? 'flex' : 'none';
 
@@ -2236,10 +2845,9 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
 }
 
-// --- JOYSTICK & KEYBOARD CONTROLS ---
 const joy = { active: false, dx: 0, dy: 0 };
 const joyZone = document.getElementById('joystickZone');
 const joyKnob = document.getElementById('joystickKnob');
@@ -2283,7 +2891,9 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
-// --- RENDER LOOP ---
+// =========================================================================
+// CANVAS 2D WORLD RENDERER (TERMASUK TUKANG BANGUNAN, PET, TONG SAMPAH, GANG MALAM)
+// =========================================================================
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -2336,53 +2946,13 @@ function gameLoop(now) {
   }
 
   drawWorld();
-  function triggerMorningGossip() {
-  const hr = Math.floor(state.minutes / 60);
-  const min = Math.floor(state.minutes % 60);
-  const totalMins = hr * 60 + min;
-  if (totalMins < 6 * 60 || totalMins > 9 * 60 + 30) {
-    showToast("Ibu-Ibu Gosip Pagi hanya berkumpul pukul 06:00–09:30 di dekat Lapak!");
-    playTone(300, 0.08);
-    return;
-  }
-  state.minutes += 15;
-  state.gossipCountToday = (state.gossipCountToday || 0) + 1;
-  const tips = [
-    "Gosip Pagi: Wild Card Vina Maharani & Damar Kusuma sering terlihat di sekitar gang dan kedai sore hari.",
-    "Gosip Pagi: Saat cuaca badai atau jam sibuk, Jastip Kilat di RantauGo memberi pemasukan ekstra!",
-    "Gosip Pagi: Tagihan sewa baru terbit Tanggal 5 Bulan 2, jadi manfaatkan Bulan 1 untuk menabung & upgrade."
-  ];
-  playTone(680, 0.1);
-  showToast(tips[(state.gossipCountToday - 1) % tips.length]);
-  updateHUD();
-}
-
-function chatRosterPerson(id, name) {
-  if (state.talkedToday[id]) return;
-  state.talkedToday[id] = true;
-  state.relPoints[id] = Math.min(300, (state.relPoints[id] || 0) + 10);
-  playTone(640, 0.08);
-  showToast(`Mengobrol dengan ${name} (+10 Poin Kedekatan)!`);
-  renderPhoneApp();
-}
-
-function giftRosterPerson(id, name) {
-  if (state.giftedToday[id] || (state.giftsBag.kopi_tubruk || 0) <= 0) return;
-  state.giftsBag.kopi_tubruk -= 1;
-  state.giftedToday[id] = true;
-  state.relPoints[id] = Math.min(300, (state.relPoints[id] || 0) + 25);
-  playTone(760, 0.1);
-  showToast(`Memberi buah tangan ke ${name} (+25 Poin Kedekatan)!`);
-  renderPhoneApp();
-}
-
-requestAnimationFrame(gameLoop);
+  requestAnimationFrame(gameLoop);
 }
 
 function drawPortalSign(x, y, text) {
-  ctx.fillStyle = "rgba(245, 158, 11, 0.9)";
+  ctx.fillStyle = "rgba(245, 158, 11, 0.92)";
   ctx.beginPath();
-  ctx.roundRect(x - 58, y - 14, 116, 28, 8);
+  ctx.roundRect(x - 62, y - 14, 124, 28, 8);
   ctx.fill();
   ctx.strokeStyle = "#fef3c7";
   ctx.lineWidth = 1.5;
@@ -2400,7 +2970,7 @@ function drawWorld() {
   ctx.clearRect(0, 0, w, h);
 
   const map = state ? state.currentMap : "yard";
-  ctx.fillStyle = map === "rt_house" ? "#1e293b" : "#166534";
+  ctx.fillStyle = (map === "rt_house" || map === "player_house") ? "#1e293b" : (map === "gang_malam" ? "#090d16" : "#166534");
   ctx.fillRect(0, 0, w, h);
 
   ctx.save();
@@ -2420,23 +2990,62 @@ function drawWorld() {
     ctx.fillStyle = "#a16207";
     ctx.fillRect(120, 185, 515, 42);
 
-    ctx.fillStyle = "#fef3c7";
+    // Rumah Pemain (berubah warna atap sesuai level rumah 0..3)
+    const hLv = state ? state.houseLevel : 0;
+    const houseColors = ["#fef3c7", "#e0f2fe", "#dcfce7", "#fef08a"];
+    const roofColors = ["#b45309", "#0369a1", "#15803d", "#ca8a04"];
+    ctx.fillStyle = houseColors[hLv];
     ctx.fillRect(75, 82, 145, 95);
-    ctx.fillStyle = "#b45309";
+    ctx.fillStyle = roofColors[hLv];
     ctx.beginPath();
     ctx.moveTo(65, 85); ctx.lineTo(147, 42); ctx.lineTo(230, 85); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#451a03";
     ctx.fillRect(132, 132, 28, 45);
     ctx.fillStyle = "#fff";
-    ctx.font = "bold 11px sans-serif";
-    ctx.fillText("Kontrakan", 118, 115);
+    ctx.font = "bold 10.5px sans-serif";
+    ctx.fillText(hLv === 0 ? "Kontrakan" : `Rumah Lv.${hLv}`, 114, 115);
 
+    // Tong Sampah depan pintu
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(186, 152, 18, 24);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillRect(184, 149, 22, 4);
+    ctx.fillStyle = "#fff";
+    ctx.font = "9px sans-serif";
+    ctx.fillText("🗑️", 189, 168);
+
+    // NPC Tukang Bangunan (jika sedang renovasi 3 hari, aktif pukul 07.00 - 18.00 dengan 3 gerakan berulang)
+    const hr = state ? Math.floor(state.minutes / 60) : 6;
+    if (state && state.houseUpgradeDaysLeft > 0 && hr >= 7 && hr < 18) {
+      const animCycle = Math.floor(performance.now() / 700) % 3;
+      const animLabels = ["🔨 Memalu", "🪚 Menggergaji", "📐 Mengukur"];
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath(); ctx.arc(255, 140, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(255, 129, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 9.5px sans-serif";
+      ctx.fillText(`👷 ${animLabels[animCycle]} (${state.houseUpgradeDaysLeft}hr)`, 230, 114);
+    }
+
+    // Pet di halaman jika sudah adopsi
+    if (state && state.pet) {
+      const bob = Math.sin(performance.now() / 300) * 3;
+      ctx.font = "22px sans-serif";
+      ctx.fillText(state.pet.icon, 92, 260 + bob);
+      ctx.font = "bold 9px sans-serif";
+      ctx.fillStyle = "#fef3c7";
+      ctx.fillText(state.pet.name, 75, 275);
+    }
+
+    // Sumur Tua
     ctx.fillStyle = "#475569";
     ctx.beginPath(); ctx.arc(115, 360, 24, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#0284c7";
     ctx.beginPath(); ctx.arc(115, 360, 16, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#f8fafc";
-    ctx.fillText("Sumur", 98, 396);
+    ctx.font = "bold 10.5px sans-serif";
+    ctx.fillText("Sumur Tua", 90, 396);
 
     drawPortalSign(575, 206, "Pasar & Warga ➡️");
 
@@ -2450,27 +3059,16 @@ function drawWorld() {
         if (p.crop) {
           const info = CROPS_DB[p.crop];
           const ratio = Math.min(1, p.growth / info.days);
-          let stageIcon = "🌰";
-          let stageFont = "13px sans-serif";
-          if (ratio >= 1) {
-            stageIcon = info.icon;
-            stageFont = "23px sans-serif";
-          } else if (ratio >= 0.65) {
-            stageIcon = "🌳";
-            stageFont = "20px sans-serif";
-          } else if (ratio >= 0.3) {
-            stageIcon = "🌿";
-            stageFont = "17px sans-serif";
-          } else if (p.growth >= 1) {
-            stageIcon = "🌱";
-            stageFont = "15px sans-serif";
-          }
+          let stageIcon = "🌰", stageFont = "13px sans-serif";
+          if (ratio >= 1) { stageIcon = info.icon; stageFont = "23px sans-serif"; }
+          else if (ratio >= 0.65) { stageIcon = "🌳"; stageFont = "20px sans-serif"; }
+          else if (ratio >= 0.3) { stageIcon = "🌿"; stageFont = "17px sans-serif"; }
+          else if (p.growth >= 1) { stageIcon = "🌱"; stageFont = "15px sans-serif"; }
           ctx.font = stageFont;
           ctx.textAlign = "center";
           ctx.fillText(stageIcon, p.x + 24, p.y + 30);
           ctx.textAlign = "left";
 
-          // Bilah progres tumbuh ala Harvest Moon di bagian bawah petak
           ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
           ctx.fillRect(p.x + 5, p.y + 39, 38, 5);
           ctx.fillStyle = ratio >= 1 ? "#fbbf24" : "#4ade80";
@@ -2478,6 +3076,32 @@ function drawWorld() {
         }
       }
     }
+  } else if (map === "player_house") {
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(110, 90, 460, 310);
+    ctx.fillStyle = "#b45309";
+    ctx.fillRect(125, 105, 430, 280);
+
+    // Tempat Tidur
+    ctx.fillStyle = "#2563eb";
+    ctx.fillRect(155, 145, 95, 65);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("🛏️ Tempat Tidur", 162, 138);
+
+    // Dapur 5 Alat Masak
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(295, 135, 95, 48);
+    ctx.fillStyle = "#fef3c7";
+    ctx.fillText(`🍳 Dapur (${state ? state.cookingTools.length : 0}/5)`, 302, 128);
+
+    // Kulkas & Lemari
+    ctx.fillStyle = "#0284c7";
+    ctx.fillRect(435, 140, 75, 65);
+    ctx.fillStyle = "#fff";
+    ctx.fillText("❄️ Kulkas/Box", 436, 132);
+
+    drawPortalSign(340, 365, "🚪 Keluar Halaman");
   } else if (map === "market") {
     ctx.fillStyle = "#15803d";
     ctx.fillRect(45, 70, 590, 355);
@@ -2491,13 +3115,22 @@ function drawWorld() {
     ctx.fillRect(150, 148, 125, 22);
     ctx.fillStyle = "#fff";
     ctx.font = "bold 11px sans-serif";
-    ctx.fillText("🏪 Lapak Pasar", 172, 122);
+    ctx.fillText("🏪 Lapak Wulan", 172, 122);
 
     ctx.fillStyle = "#ec4899";
     ctx.beginPath(); ctx.arc(210, 175, 12, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fde68a";
     ctx.beginPath(); ctx.arc(210, 165, 8, 0, Math.PI * 2); ctx.fill();
 
+    // Ibu-Ibu Gosip Pagi
+    ctx.fillStyle = "#f472b6";
+    ctx.beginPath(); ctx.arc(330, 155, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#a855f7";
+    ctx.beginPath(); ctx.arc(348, 158, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillText("🗣️ Gosip Pagi", 305, 138);
+
+    // Rumah Pak RT
     ctx.fillStyle = "#e0f2fe";
     ctx.fillRect(455, 82, 130, 82);
     ctx.fillStyle = "#0369a1";
@@ -2513,54 +3146,47 @@ function drawWorld() {
     ctx.fillStyle = "#fde68a";
     ctx.beginPath(); ctx.arc(445, 214, 8, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fff";
-    const hLv = state ? getRelLevel(state.relPoints.herman).lv : 1;
+    const hLv = state ? getRelLevel(state.relPoints.herman || 0).lv : 1;
     ctx.fillText(`Pak RT (Lv.${hLv})`, 418, 200);
 
     drawPortalSign(105, 218, "⬅️ Rumah");
     drawPortalSign(340, 395, "⬇️ Dermaga Sungai");
     drawPortalSign(575, 305, "Gang Malam ➡️");
-    ctx.fillStyle = "#f472b6";
-    ctx.beginPath(); ctx.arc(330, 155, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.fillText("🗣️ Gosip Pagi", 300, 138);
   } else if (map === "gang_malam") {
     ctx.fillStyle = "#1e1b4b";
     ctx.fillRect(45, 70, 590, 355);
+    ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
+    ctx.beginPath(); ctx.arc(340, 235, 55, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fbbf24";
-    ctx.beginPath(); ctx.arc(340, 235, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(340, 235, 16, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#f8fafc";
     ctx.font = "bold 11px sans-serif";
-    ctx.fillText("🕯️ Gang Lampu Kuning", 282, 205);
+    ctx.fillText("🕯️ Gang Lampu Kuning & Pintu Tua", 252, 175);
     drawPortalSign(105, 245, "⬅️ Gang Asri");
   } else if (map === "rt_house") {
     ctx.fillStyle = "#78350f";
     ctx.fillRect(140, 95, 400, 300);
     ctx.fillStyle = "#b45309";
     ctx.fillRect(155, 110, 370, 270);
-
     ctx.fillStyle = "#451a03";
     ctx.fillRect(285, 155, 110, 45);
     ctx.fillStyle = "#fef3c7";
     ctx.font = "bold 11px sans-serif";
     ctx.fillText("📜 Meja Arsip RT", 295, 145);
-
     drawPortalSign(340, 365, "🚪 Keluar Rumah");
   } else if (map === "river") {
     ctx.fillStyle = "#15803d";
     ctx.fillRect(45, 70, 590, 210);
     ctx.fillStyle = "#0284c7";
     ctx.fillRect(45, 280, 590, 145);
-
     ctx.fillStyle = "#92400e";
     ctx.fillRect(312, 220, 56, 115);
     ctx.strokeStyle = "#fef3c7";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(312, 220, 56, 115);
-
     ctx.fillStyle = "#fff";
     ctx.font = "bold 11px sans-serif";
-    ctx.fillText("🎣 Ujung Dermaga (Mancing)", 272, 352);
-
+    ctx.fillText("🎣 Dermaga Pemancingan", 272, 352);
     drawPortalSign(340, 102, "⬆️ Ke Pasar & Warga");
   }
 
@@ -2582,7 +3208,7 @@ function drawWorld() {
 
   ctx.restore();
 
-  if (state && map !== "rt_house") {
+  if (state && map !== "rt_house" && map !== "player_house") {
     const hr = state.minutes / 60;
     if (hr >= 18 || hr < 6) {
       ctx.fillStyle = hr >= 22 || hr < 5 ? "rgba(2, 6, 23, 0.52)" : "rgba(15, 23, 42, 0.28)";
