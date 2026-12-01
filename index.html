@@ -5,801 +5,1179 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Anak Rantau" />
-<title>Anak Rantau Simulator — Prototipe Tahap 2 (Landscape)</title>
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Anak Rantau Simulator — Prototipe v9 (Landscape)</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  html, body {
-    width: 100%; height: 100%; overflow: hidden;
-    background: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: #f8fafc;
+  :root {
+    --bg-dark: #101914;
+    --panel-bg: rgba(20, 34, 26, 0.94);
+    --panel-border: #3d6b4c;
+    --accent: #4ade80;
+    --accent-gold: #facc15;
+    --danger: #f87171;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --safe-top: env(safe-area-inset-top, 8px);
+    --safe-right: env(safe-area-inset-right, 12px);
+    --safe-bottom: env(safe-area-inset-bottom, 8px);
+    --safe-left: env(safe-area-inset-left, 12px);
   }
-  #app { position: relative; width: 100%; height: 100%; overflow: hidden; }
-  canvas#gameCanvas { display: block; width: 100%; height: 100%; }
 
-  /* Portrait Lock Warning Overlay */
-  #portraitOverlay {
-    display: none; position: fixed; inset: 0; z-index: 9999;
-    background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(8px);
-    flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 24px;
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   }
-  @media screen and (orientation: portrait) and (max-width: 900px) {
-    #portraitOverlay { display: flex; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    touch-action: none;
   }
-  .phone-rotate-icon {
-    font-size: 52px; margin-bottom: 14px;
-    animation: tiltPhone 1.8s ease-in-out infinite;
+
+  #game-root {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    background: #1a2e22;
+  }
+
+  canvas#worldCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Portrait Warning Overlay */
+  #portrait-warning {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(10, 18, 14, 0.97);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 14px;
+  }
+  @media screen and (orientation: portrait) {
+    #portrait-warning {
+      display: flex;
+    }
+  }
+
+  .rotate-icon {
+    font-size: 48px;
+    animation: tiltPhone 1.8s infinite ease-in-out;
   }
   @keyframes tiltPhone {
     0%, 100% { transform: rotate(0deg); }
     50% { transform: rotate(-90deg); }
   }
 
-  /* Map Transition Fade Overlay */
-  #mapTransitionOverlay {
-    position: fixed; inset: 0; z-index: 50;
-    background: #020617; color: #fbbf24;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
-  }
-  #mapTransitionOverlay.active { opacity: 1; pointer-events: auto; }
-
-  /* Generic Overlays & Screens */
-  .screen {
-    position: absolute; inset: 0; display: none;
-    flex-direction: column; justify-content: center; align-items: center;
-    padding: 16px 24px; z-index: 20;
-  }
-  .screen.active { display: flex; }
-
-  /* Main Menu */
-  #mainMenu {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #451a03 100%);
-  }
-  .menu-container {
-    width: 100%; max-width: 780px; display: flex; gap: 20px; align-items: center;
-    background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(251, 191, 36, 0.35);
-    border-radius: 18px; padding: 20px 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-  }
-  .menu-brand { flex: 1.2; }
-  .badge {
-    display: inline-block; background: rgba(217, 119, 6, 0.25); color: #fbbf24;
-    border: 1px solid rgba(251, 191, 36, 0.4); font-size: 11px; font-weight: 700;
-    padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; letter-spacing: 0.5px;
-  }
-  .menu-brand h1 { font-size: 28px; line-height: 1.15; color: #f8fafc; margin-bottom: 6px; }
-  .menu-brand h1 span { color: #f59e0b; }
-  .menu-brand p { font-size: 12.5px; color: #cbd5e1; line-height: 1.45; }
-  .menu-buttons { flex: 0.9; display: flex; flex-direction: column; gap: 9px; }
-
-  .btn {
-    border: none; border-radius: 11px; padding: 11px 16px; font-size: 13.5px; font-weight: 700;
-    cursor: pointer; transition: transform 0.1s, opacity 0.15s; text-align: center;
-  }
-  .btn:active { transform: scale(0.97); }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
-  .btn-secondary { background: #334155; color: #f8fafc; border: 1px solid #475569; }
-  .btn-danger { background: #dc2626; color: #fff; }
-  .btn-success { background: #16a34a; color: #fff; }
-  .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
-
-  /* Modal / Card Panels */
-  .card-panel {
-    width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
-    background: #1e293b; border: 1px solid #475569; border-radius: 16px;
-    padding: 18px 22px; box-shadow: 0 20px 45px rgba(0,0,0,0.6);
-  }
-  .card-header {
-    display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 14px;
-  }
-  .card-header h2 { font-size: 18px; color: #fbbf24; }
-
-  .gender-row { display: flex; gap: 12px; margin: 10px 0 14px; }
-  .gender-opt {
-    flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #334155;
-    background: #0f172a; text-align: center; cursor: pointer;
-  }
-  .gender-opt.selected { border-color: #f59e0b; background: rgba(245, 158, 11, 0.15); }
-  input[type="text"] {
-    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #475569;
-    background: #0f172a; color: #fff; font-size: 14px; margin-top: 6px;
-  }
-
-  /* Save Slots */
-  .slot-item {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #0f172a; border: 1px solid #334155; border-radius: 10px;
-    padding: 10px 14px; margin-bottom: 8px;
-  }
-
-  /* Prologue Screen */
-  #prologueScreen { background: #020617; }
-  .prologue-box {
-    width: 100%; max-width: 720px; background: rgba(15, 23, 42, 0.92);
-    border: 1px solid #d97706; border-radius: 16px; padding: 20px 24px;
-  }
-  .prologue-scene-tag { font-size: 11px; color: #fbbf24; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
-  .prologue-text { font-size: 14px; line-height: 1.6; color: #e2e8f0; min-height: 76px; margin-bottom: 14px; }
-
-  /* HUD (In-Game Landscape) */
-  #hud {
-    position: absolute; inset: 0; pointer-events: none; display: none; z-index: 10;
-  }
-  #hud.active { display: block; }
-
+  /* Top HUD Bar */
   .hud-top {
-    position: absolute; top: 10px; left: 14px; right: 14px;
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
-  }
-  .hud-pill-group { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
-  .hud-pill {
-    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.3);
-    border-radius: 10px; padding: 6px 10px; font-size: 11.5px; font-weight: 600;
-    backdrop-filter: blur(4px); display: flex; align-items: center; gap: 6px;
-  }
-  .stamina-bar {
-    width: 74px; height: 8px; background: #334155; border-radius: 99px; overflow: hidden;
-  }
-  .stamina-fill { height: 100%; background: #22c55e; width: 100%; transition: width 0.2s; }
-
-  .hud-top-right { display: flex; gap: 6px; pointer-events: auto; }
-  .icon-btn {
-    background: rgba(15, 23, 42, 0.88); border: 1px solid #f59e0b; color: #fbbf24;
-    border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    position: fixed;
+    top: max(8px, var(--safe-top));
+    left: max(10px, var(--safe-left));
+    right: max(10px, var(--safe-right));
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 20;
   }
 
-  /* Toast Notification */
-  #toast {
-    position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.92); border: 1px solid #fbbf24; color: #fef3c7;
-    padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    opacity: 0; transition: opacity 0.25s; pointer-events: none; white-space: nowrap; z-index: 25;
+  .hud-card {
+    pointer-events: auto;
+    background: rgba(16, 28, 22, 0.88);
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    backdrop-filter: blur(6px);
+    border-radius: 12px;
+    padding: 6px 11px;
+    font-size: clamp(11px, 1.4vw, 13px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
   }
-  #toast.show { opacity: 1; }
 
-  /* Virtual Joystick & Action Buttons */
-  #joystickZone {
-    position: absolute; bottom: 18px; left: 22px; width: 116px; height: 116px;
-    border-radius: 50%; background: rgba(15, 23, 42, 0.45);
-    border: 2px solid rgba(255, 255, 255, 0.22); pointer-events: auto; touch-action: none;
+  .hud-left-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    max-width: 58%;
   }
-  #joystickKnob {
-    position: absolute; width: 46px; height: 46px; border-radius: 50%;
-    background: rgba(245, 158, 11, 0.85); border: 2px solid #fff;
-    top: 33px; left: 33px; pointer-events: none;
+
+  .hud-right-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+
+  .stamina-bar-wrap {
+    width: clamp(64px, 8vw, 96px);
+    height: 8px;
+    background: #1e293b;
+    border-radius: 99px;
+    overflow: hidden;
+    border: 1px solid #334155;
+  }
+  .stamina-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #86efac);
+    width: 100%;
+    transition: width 0.2s;
+  }
+
+  .hud-btn {
+    pointer-events: auto;
+    background: linear-gradient(180deg, #243b2e, #182920);
+    border: 1.5px solid #4ade80;
+    color: #fff;
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-size: clamp(11px, 1.4vw, 13px);
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    transition: transform 0.1s;
+  }
+  .hud-btn:active {
+    transform: scale(0.95);
+  }
+  .hud-btn.gold {
+    border-color: var(--accent-gold);
+    color: #fef08a;
+  }
+
+  .badge-count {
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 99px;
+    font-weight: 800;
+  }
+
+  /* Map Banner Toast */
+  #toast-msg {
+    position: fixed;
+    top: calc(max(8px, var(--safe-top)) + 48px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 35;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    text-align: center;
+    max-width: 85vw;
+  }
+  #toast-msg.show {
+    opacity: 1;
+  }
+
+  /* Bottom Controls (Virtual Joystick + Context Action) */
+  .hud-bottom {
+    position: fixed;
+    bottom: max(12px, var(--safe-bottom));
+    left: max(14px, var(--safe-left));
+    right: max(14px, var(--safe-right));
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  #joystick-zone {
+    pointer-events: auto;
+    width: clamp(104px, 15vw, 132px);
+    height: clamp(104px, 15vw, 132px);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(74, 222, 128, 0.4);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #joystick-knob {
+    width: 44%;
+    height: 44%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #86efac, #16a34a);
+    border: 2px solid #fff;
+    position: absolute;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
   }
 
   .action-cluster {
-    position: absolute; bottom: 18px; right: 22px;
-    display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: auto;
-  }
-  .seed-selector {
-    display: flex; gap: 5px; background: rgba(15, 23, 42, 0.85);
-    padding: 5px 8px; border-radius: 10px; border: 1px solid #334155; font-size: 11px;
-  }
-  .seed-chip {
-    padding: 4px 8px; border-radius: 7px; background: #1e293b; color: #cbd5e1; cursor: pointer;
-  }
-  .seed-chip.active { background: #d97706; color: #0f172a; font-weight: 700; }
-  #actionBtn {
-    min-width: 132px; height: 54px; padding: 0 14px; border-radius: 16px; border: 2px solid #fef3c7;
-    background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a;
-    font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
   }
 
-  /* Generic Interactive Modal */
+  #context-hint {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(250, 204, 21, 0.5);
+    color: #fef08a;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  #btn-action {
+    width: clamp(68px, 10vw, 84px);
+    height: clamp(68px, 10vw, 84px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #4ade80, #15803d);
+    border: 3px solid #fff;
+    color: #052e16;
+    font-weight: 900;
+    font-size: clamp(12px, 1.5vw, 14px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+  }
+  #btn-action:active {
+    transform: scale(0.92);
+  }
+
+  /* Modal Overlay System */
   .modal-backdrop {
-    position: absolute; inset: 0; background: rgba(2, 6, 23, 0.78);
-    display: none; justify-content: center; align-items: center; z-index: 30; padding: 14px;
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(6, 12, 9, 0.78);
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: max(10px, var(--safe-top)) max(14px, var(--safe-right)) max(10px, var(--safe-bottom)) max(14px, var(--safe-left));
   }
-  .modal-backdrop.active { display: flex; }
+  .modal-backdrop.open {
+    display: flex;
+  }
 
-  .phone-frame {
-    width: 100%; max-width: 680px; height: 86vh; background: #0f172a;
-    border: 3px solid #475569; border-radius: 22px; display: flex; flex-direction: column;
-    overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+  .modal-box {
+    width: min(92vw, 680px);
+    max-height: 88dvh;
+    background: var(--panel-bg);
+    border: 2px solid var(--panel-border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.65);
   }
-  .phone-status {
-    background: #1e293b; padding: 8px 16px; display: flex; justify-content: space-between;
-    align-items: center; font-size: 12px; border-bottom: 1px solid #334155;
-  }
-  .phone-tabs {
-    display: flex; background: #1e293b; border-bottom: 1px solid #334155;
-  }
-  .phone-tab {
-    flex: 1; padding: 9px 6px; text-align: center; font-size: 11px; font-weight: 700;
-    color: #94a3b8; cursor: pointer; border-bottom: 2px solid transparent;
-  }
-  .phone-tab.active { color: #fbbf24; border-bottom-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
-  .phone-body { flex: 1; overflow-y: auto; padding: 14px 16px; font-size: 12.5px; }
 
-  .app-card {
-    background: #1e293b; border: 1px solid #334155; border-radius: 12px;
-    padding: 12px; margin-bottom: 10px;
+  .modal-header {
+    padding: 10px 16px;
+    background: #14261c;
+    border-bottom: 1px solid #2d5239;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
-  .app-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .tag-up { color: #4ade80; font-weight: 700; }
-  .tag-down { color: #f87171; font-weight: 700; }
-  .tag-norm { color: #fbbf24; font-weight: 700; }
+  .modal-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .btn-close {
+    background: #334155;
+    border: none;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+  }
 
-  /* Fishing Minigame Bar */
-  .fish-track {
-    position: relative; width: 100%; height: 28px; background: #0f172a;
-    border: 2px solid #38bdf8; border-radius: 14px; overflow: hidden; margin: 14px 0;
+  .modal-body {
+    padding: 12px 16px;
+    overflow-y: auto;
+    flex: 1;
+    font-size: 13px;
   }
-  .fish-sweet {
-    position: absolute; top: 0; bottom: 0; background: rgba(34, 197, 94, 0.45);
-    border-left: 2px solid #4ade80; border-right: 2px solid #4ade80;
+
+  /* Bag / Tas Grid */
+  .bag-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 8px;
   }
-  .fish-cursor {
-    position: absolute; top: 2px; bottom: 2px; width: 10px; border-radius: 6px;
-    background: #fbbf24; box-shadow: 0 0 8px #f59e0b;
+  .bag-slot {
+    background: #13221a;
+    border: 1.5px solid #2f543c;
+    border-radius: 10px;
+    padding: 8px 6px;
+    min-height: 74px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+  }
+  .bag-slot.selected {
+    border-color: var(--accent-gold);
+    background: #1e3528;
+  }
+  .bag-slot.empty {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .bag-slot .qty {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    background: #0f172a;
+    padding: 1px 5px;
+    border-radius: 6px;
+    color: var(--accent);
+  }
+  .bag-slot .fresh-tag {
+    font-size: 9px;
+    margin-top: 2px;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .fresh-ok { background: #14532d; color: #86efac; }
+  .fresh-stale { background: #7f1d1d; color: #fecaca; }
+
+  .bag-actions {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #2d5239;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .btn-sm {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .btn-green { background: #22c55e; color: #052e16; }
+  .btn-gold { background: #facc15; color: #422006; }
+  .btn-red { background: #ef4444; color: #fff; }
+  .btn-slate { background: #475569; color: #fff; }
+
+  /* Harvest Basket Mini-Game */
+  #harvest-arena {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    background: linear-gradient(180deg, #1d3b28 0%, #3b2818 100%);
+    border-radius: 12px;
+    border: 2px solid #4ade80;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .crop-target {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.14);
+    border: 2px solid #facc15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    animation: popIn 0.2s ease-out;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.4); }
+    to { transform: scale(1); }
+  }
+  #basket-zone {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    background: #78350f;
+    border: 2px solid #fbbf24;
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fef3c7;
+  }
+
+  /* Phone Apps Grid */
+  .phone-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .app-tile {
+    background: #172b20;
+    border: 1px solid #356345;
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .app-tile:active { transform: scale(0.96); }
+  .app-icon { font-size: 22px; margin-bottom: 4px; }
+  .app-name { font-size: 11px; font-weight: 700; }
+
+  /* Scene Transition Fade */
+  #fade-curtain {
+    position: fixed;
+    inset: 0;
+    background: #050807;
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 14px;
+  }
+  #fade-curtain.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Start Screen */
+  #start-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: radial-gradient(circle at center, #1d3829 0%, #0b140f 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .start-card {
+    width: min(92vw, 540px);
+    background: rgba(18, 32, 24, 0.96);
+    border: 2px solid var(--accent);
+    border-radius: 18px;
+    padding: 18px 22px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.7);
+  }
+  .start-card h1 {
+    font-size: clamp(18px, 2.8vw, 24px);
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .start-card p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .form-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .input-name {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1.5px solid #4ade80;
+    background: #0f1d16;
+    color: #fff;
+    font-size: 13px;
+    width: 210px;
+  }
+  .gender-btn {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1.5px solid #334155;
+    background: #13221a;
+    color: #cbd5e1;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .gender-btn.active {
+    border-color: var(--accent-gold);
+    background: #283618;
+    color: #fef08a;
   }
 </style>
 </head>
 <body>
-<div id="app">
-  <!-- Portrait Warning -->
-  <div id="portraitOverlay">
-    <div class="phone-rotate-icon">📱</div>
-    <h2 style="color:#fbbf24; margin-bottom:8px;">Putar Layar ke Mode Miring (Landscape)</h2>
-    <p style="font-size:13px; color:#cbd5e1; max-width:320px; line-height:1.5; margin-bottom:16px;">
-      Anak Rantau Simulator dirancang dalam layar horizontal lebar. Miringkan iPhone atau iPad kamu ke samping (pastikan Kunci Orientasi di Pusat Kontrol mati).
-    </p>
-    <button class="btn btn-primary" onclick="tryLockLandscape()">Coba Kunci Mode Miring</button>
-  </div>
 
-  <!-- Map Transition Overlay -->
-  <div id="mapTransitionOverlay">
-    <div style="font-size:28px; margin-bottom:8px;">🚶🏽‍♂️</div>
-    <div id="transitionTitle" style="font-size:17px; font-weight:800;">Menuju Area Baru...</div>
-    <div id="transitionSub" style="font-size:12px; color:#94a3b8; margin-top:4px;">Memuat wilayah Kelurahan Rindang Jaya</div>
-  </div>
+<div id="portrait-warning">
+  <div class="rotate-icon">📱</div>
+  <h2 style="color:#4ade80;font-size:18px;">Putar Layar ke Posisi Mendatar (Landscape)</h2>
+  <p style="font-size:13px;color:#cbd5e1;max-width:320px;">
+    Anak Rantau Simulator dirancang dalam mode <strong>Landscape</strong> agar kontrol virtual, eksplorasi Kelurahan Rindang Jaya, dan Tas tampil penuh di iPhone, iPad, maupun Android.
+  </p>
+</div>
 
-  <!-- Canvas World -->
-  <canvas id="gameCanvas"></canvas>
-
-  <!-- 1. MAIN MENU -->
-  <div id="mainMenu" class="screen active">
-    <div class="menu-container">
-      <div class="menu-brand">
-        <div class="badge">PROTOTIPE TAHAP 2 • PINDAH MAP &amp; PASAR</div>
-        <h1>Anak Rantau <span>Simulator</span></h1>
-        <p>
-          Jelajahi Kelurahan Rindang Jaya! Kelola kebun di halaman kontrakan, pindah map ke <b>Pasar &amp; Gang Asri</b> untuk menjual hasil panen langsung ke pedagang, bertamu ke rumah warga (tutup 23.30), dan memancing di <b>Dermaga Sungai</b>.
-        </p>
-      </div>
-      <div class="menu-buttons">
-        <button class="btn btn-primary" onclick="openScreen('newGameScreen')">Mulai Baru (New Game)</button>
-        <button class="btn btn-secondary" onclick="openLoadScreen()">Muat Permainan (Load Game)</button>
-        <button class="btn btn-secondary" onclick="openScreen('settingsScreen')">Pengaturan (Settings)</button>
-        <button class="btn btn-secondary" onclick="openScreen('guideScreen')">Panduan Singkat</button>
-      </div>
+<div id="start-screen">
+  <div class="start-card">
+    <h1>ANAK RANTAU SIMULATOR</h1>
+    <p>Prototipe Mobile Landscape v9 • Kelurahan Rindang Jaya (Endless Life)</p>
+    <div class="form-row">
+      <button type="button" class="gender-btn active" id="g-cowok" onclick="selectGender('Cowok')">👦 Cowok</button>
+      <button type="button" class="gender-btn" id="g-cewek" onclick="selectGender('Cewek')">👧 Cewek</button>
+      <input type="text" id="player-name-input" class="input-name" placeholder="Ketik Nama Karakter..." value="Raka" maxlength="16" />
     </div>
-  </div>
-
-  <!-- 2. NEW GAME SCREEN -->
-  <div id="newGameScreen" class="screen" style="background:rgba(15,23,42,0.95);">
-    <div class="card-panel">
-      <div class="card-header">
-        <h2>Buat Karakter Perantau Baru</h2>
-        <button class="btn btn-secondary btn-sm" onclick="openScreen('mainMenu')">Kembali</button>
-      </div>
-      <label style="font-size:12px; color:#cbd5e1; font-weight:700;">1. Pilih Gender Karakter:</label>
-      <div class="gender-row">
-        <div id="gCowok" class="gender-opt selected" onclick="selectGender('Cowok')">
-          <div style="font-size:24px;">🧑🏽</div>
-          <div style="font-weight:700; margin-top:4px;">Cowok</div>
-          <div style="font-size:11px; color:#94a3b8;">7 Kandidat Cewek</div>
-        </div>
-        <div id="gCewek" class="gender-opt" onclick="selectGender('Cewek')">
-          <div style="font-size:24px;">👩🏽</div>
-          <div style="font-weight:700; margin-top:4px;">Cewek</div>
-          <div style="font-size:11px; color:#94a3b8;">7 Kandidat Cowok</div>
-        </div>
-      </div>
-      <label style="font-size:12px; color:#cbd5e1; font-weight:700;">2. Ketik Nama Karaktermu:</label>
-      <input type="text" id="playerNameInput" maxlength="18" placeholder="Contoh: Dika / Rina..." value="Rantau" />
-      <div style="margin-top:16px; display:flex; justify-content:flex-end;">
-        <button class="btn btn-primary" onclick="startPrologue()">Lanjut ke Prolog →</button>
-      </div>
+    <div style="font-size:11.5px;color:#a7f3d0;background:#12261b;padding:8px 12px;border-radius:10px;margin-bottom:12px;text-align:left;line-height:1.4;">
+      <strong>Info Awal Merantau (Pak RT Herman):</strong><br/>
+      • Mulai <strong>Tgl 1 Bulan 1</strong> (Masa tenggang bebas sewa 1 bulan penuh; sewa pertama jatuh tempo <strong>Tgl 5 Bulan 2</strong>).<br/>
+      • Gunakan tombol <strong>🎒 Tas (8 Slot)</strong> di pojok kanan atas untuk cek barang, makan penambah stamina, atau buang makanan basi ke Tong Sampah.
     </div>
+    <button type="button" class="btn-sm btn-green" style="width:100%;padding:10px;font-size:14px;" onclick="startGame()">Mulai Merantau di Rindang Jaya ▶</button>
   </div>
+</div>
 
-  <!-- 3. LOAD GAME SCREEN -->
-  <div id="loadGameScreen" class="screen" style="background:rgba(15,23,42,0.95);">
-    <div class="card-panel">
-      <div class="card-header">
-        <h2>Muat Permainan (3 Slot Save)</h2>
-        <button class="btn btn-secondary btn-sm" onclick="openScreen('mainMenu')">Kembali</button>
-      </div>
-      <div id="saveSlotsList"></div>
-    </div>
-  </div>
+<div id="game-root">
+  <canvas id="worldCanvas"></canvas>
 
-  <!-- 4. SETTINGS SCREEN -->
-  <div id="settingsScreen" class="screen" style="background:rgba(15,23,42,0.95);">
-    <div class="card-panel">
-      <div class="card-header">
-        <h2>Pengaturan (Settings)</h2>
-        <button class="btn btn-secondary btn-sm" onclick="openScreen('mainMenu')">Kembali</button>
+  <div class="hud-top">
+    <div class="hud-left-group">
+      <div class="hud-card stat-pill">
+        <span id="hud-date">Thn 1 • Bln 1 • Tgl 1</span>
+        <span style="color:#64748b;">|</span>
+        <span id="hud-clock" style="color:#facc15;">06:00</span>
+        <span id="hud-weather">☀️ Cerah</span>
       </div>
-      <div class="app-card app-row">
-        <div>
-          <b>Efek Suara Sintesis Ringan</b>
-          <div style="font-size:11px; color:#94a3b8;">Suara aksi kebun, memancing &amp; pindah area.</div>
-        </div>
-        <button id="soundToggleBtn" class="btn btn-primary btn-sm" onclick="toggleSound()">Aktif</button>
+      <div class="hud-card stat-pill">
+        <span>💰 <span id="hud-money">Rp 150.000</span></span>
       </div>
-      <div class="app-card app-row">
-        <div>
-          <b>Partikel Cuaca (Hujan / Terik)</b>
-          <div style="font-size:11px; color:#94a3b8;">Matikan jika ingin tampilan lebih ringan.</div>
-        </div>
-        <button id="weatherFxBtn" class="btn btn-primary btn-sm" onclick="toggleWeatherFx()">Aktif</button>
+      <div class="hud-card stat-pill">
+        <span>⚡</span>
+        <div class="stamina-bar-wrap"><div class="stamina-bar-fill" id="stamina-fill"></div></div>
+        <span id="hud-stamina">100%</span>
       </div>
-      <div class="app-card app-row">
-        <div>
-          <b>Orientasi Layar</b>
-          <div style="font-size:11px; color:#94a3b8;">Paksa permintaan layar miring (Landscape).</div>
-        </div>
-        <button class="btn btn-secondary btn-sm" onclick="tryLockLandscape()">Kunci Landscape</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5. GUIDE SCREEN -->
-  <div id="guideScreen" class="screen" style="background:rgba(15,23,42,0.95);">
-    <div class="card-panel">
-      <div class="card-header">
-        <h2>Panduan Prototipe Tahap 2</h2>
-        <button class="btn btn-secondary btn-sm" onclick="openScreen('mainMenu')">Kembali</button>
-      </div>
-      <ul style="padding-left:18px; font-size:12.5px; line-height:1.6; color:#e2e8f0;">
-        <li><b>Pindah Map (Gerbang Panah Kuning):</b> Jalan ke arah panah penunjuk keluar di tepi peta untuk berpindah antar-wilayah: <b>Halaman Rumah</b> ↔ <b>Pasar &amp; Gang Asri</b> ↔ <b>Dermaga Sungai</b>.</li>
-        <li><b>Jual Hasil Kebun &amp; Ikan di Pasar:</b> Tidak ada tong jual di halaman rumah. Bawa hasil panen dan ikan ke <b>Lapak Pasar Rindang</b> (Wulan Sari &amp; Bu Siti) di area Pasar &amp; Gang Asri untuk menjualnya langsung.</li>
-        <li><b>Rumah Warga (Tutup Pukul 23.30):</b> Ajak bicara Pak RT Herman &amp; Wulan Sari untuk menaikkan keakraban. Setelah mencapai level <b>Ramah (Lv. 2)</b>, kamu bisa masuk ke rumah Pak RT Herman (terkunci mulai pukul <b>23.30 malam</b>).</li>
-        <li><b>Memancing Tanpa Umpan:</b> Pergi ke <b>Dermaga Sungai</b> dan tekan tombol aksi di ujung dermaga untuk melempar kail tanpa umpan (-6 Stamina).</li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- 6. PROLOGUE SCREEN -->
-  <div id="prologueScreen" class="screen">
-    <div class="prologue-box">
-      <div id="proSceneTag" class="prologue-scene-tag">Adegan 1 — Stasiun / Terminal Subuh</div>
-      <div id="proText" class="prologue-text"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <button class="btn btn-secondary btn-sm" onclick="enterGameWorld()">Lewati Prolog</button>
-        <button id="proNextBtn" class="btn btn-primary" onclick="nextPrologueStep()">Lanjut →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 7. IN-GAME HUD -->
-  <div id="hud">
-    <div class="hud-top">
-      <div class="hud-pill-group">
-        <div class="hud-pill" id="hudLocation" style="border-color:#f59e0b; color:#fbbf24;">📍 Halaman Rumah</div>
-        <div class="hud-pill" id="hudDate">Thn 1 • Bln 1 • Tgl 1 (Sen)</div>
-        <div class="hud-pill" id="hudTime">⏰ 06:00</div>
-        <div class="hud-pill" id="hudWeather">☀️ Cerah</div>
-        <div class="hud-pill" id="hudMoney">💰 Rp 250.000</div>
-        <div class="hud-pill">
-          ⚡ <div class="stamina-bar"><div id="staminaFill" class="stamina-fill"></div></div>
-          <span id="staminaText">100</span>
-        </div>
-        <div class="hud-pill" id="hudWater">💧 Air: 5/5</div>
-      </div>
-      <div class="hud-top-right">
-        <button class="icon-btn" onclick="openPhone()">📱 HP</button>
-        <button class="icon-btn" style="border-color:#94a3b8; color:#f8fafc;" onclick="quickSave()">💾 Simpan</button>
-        <button class="icon-btn" style="border-color:#64748b; color:#cbd5e1;" onclick="exitToMenu()">☰ Menu</button>
+      <div class="hud-card stat-pill" style="color:#86efac;">
+        <span>📍 <span id="hud-area">Halaman Kontrakan</span></span>
       </div>
     </div>
 
-    <div id="toast">Notifikasi</div>
-
-    <!-- Left Virtual Joystick -->
-    <div id="joystickZone">
-      <div id="joystickKnob"></div>
+    <div class="hud-right-group">
+      <button type="button" class="hud-btn gold" onclick="openBagModal()">
+        🎒 Tas <span class="badge-count" id="hud-bag-count">2/8</span>
+      </button>
+      <button type="button" class="hud-btn" onclick="openPhoneModal()">
+        📱 HP
+      </button>
     </div>
+  </div>
 
-    <!-- Right Action & Seed Selector -->
+  <div id="toast-msg">Selamat datang di Kelurahan Rindang Jaya!</div>
+
+  <div class="hud-bottom">
+    <div id="joystick-zone">
+      <div id="joystick-knob"></div>
+    </div>
     <div class="action-cluster">
-      <div class="seed-selector" id="seedSelector">
-        <div class="seed-chip active" data-seed="cabai" onclick="selectSeed('cabai')">🌶️ Cabai (<span id="cntCabai">3</span>)</div>
-        <div class="seed-chip" data-seed="bayam" onclick="selectSeed('bayam')">🥬 Bayam (<span id="cntBayam">2</span>)</div>
-        <div class="seed-chip" data-seed="tomat" onclick="selectSeed('tomat')">🍅 Tomat (<span id="cntTomat">1</span>)</div>
-      </div>
-      <button id="actionBtn" onclick="triggerContextAction()">Aksi</button>
+      <div id="context-hint">Dekati objek / pintu untuk berinteraksi</div>
+      <button type="button" id="btn-action" onclick="triggerContextAction()">
+        <span>AKSI</span>
+        <span style="font-size:10px;font-weight:700;" id="btn-action-sub">Periksa</span>
+      </button>
     </div>
   </div>
+</div>
 
-  <!-- 8. HOUSE SLEEP MODAL -->
-  <div id="houseModal" class="modal-backdrop">
-    <div class="card-panel" style="max-width:440px;">
-      <div class="card-header">
-        <h2>🏠 Rumah Kontrakan</h2>
-        <button class="btn btn-secondary btn-sm" onclick="closeModal('houseModal')">Tutup</button>
+<div id="fade-curtain">Memuat Area...</div>
+
+<!-- MODAL TAS (INVENTORY 8 SLOT) -->
+<div class="modal-backdrop" id="modal-bag">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="bag-modal-title">🎒 Tas Ransel Kecil (2/8 Slot)</div>
+      <button type="button" class="btn-close" onclick="closeModal('modal-bag')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#cbd5e1;">
+        <span>Ketuk item di dalam tas untuk memakai, memakan, atau membuangnya.</span>
+        <span id="vip-status-pill" style="color:#facc15;font-weight:700;">Status: Reguler (Free)</span>
       </div>
-      <p style="font-size:12.5px; color:#cbd5e1; margin-bottom:12px; line-height:1.5;">
-        Tidur ≤ 23.00 bangun pukul <b>06.00</b>. Tidur di atas 23.00 telat bangun pukul <b>09.00</b>.
+      <div class="bag-grid" id="bag-grid"></div>
+      <div class="bag-actions">
+        <div id="bag-selected-info" style="font-size:12px;color:#e2e8f0;max-width:58%;">
+          Pilih salah satu slot isi tas untuk melihat detail item.
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-sm btn-green" id="btn-use-item" onclick="useSelectedItem()" disabled>Gunakan / Makan</button>
+          <button type="button" class="btn-sm btn-red" id="btn-trash-item" onclick="trashSelectedItem()" disabled>Buang ke Tong Sampah</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MINI-GAME PANEN KE KERANJANG -->
+<div class="modal-backdrop" id="modal-harvest">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">🧺 Mini-Game Cabut Panen ke Keranjang</div>
+      <button type="button" class="btn-close" onclick="closeModal('modal-harvest')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:#cbd5e1;">Ketuk cepat seluruh hasil panen yang muncul di tanah untuk memasukkannya ke keranjang panen!</p>
+      <div id="harvest-arena">
+        <div id="basket-zone">🧺 Keranjang: <span id="harvest-caught">0</span>/5</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RESULT PEROLEHAN PANEN / MEMANCING (X2 IKLAN / VIP) -->
+<div class="modal-backdrop" id="modal-reward">
+  <div class="modal-box" style="max-width:460px;">
+    <div class="modal-header">
+      <div class="modal-title" id="reward-title">🎉 Hasil Diperoleh!</div>
+      <button type="button" class="btn-close" onclick="claimReward(1)">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center;">
+      <div id="reward-icon" style="font-size:44px;margin:6px 0;">🌶️</div>
+      <div id="reward-desc" style="font-size:14px;font-weight:700;margin-bottom:4px;">Cabai Segar Rindang ×2</div>
+      <p style="font-size:12px;color:#94a3b8;margin-bottom:14px;" id="reward-sub">
+        Pilih klaim normal (1x) atau gandakan hasil panen/tangkapan menjadi X2!
       </p>
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <button class="btn btn-primary" onclick="sleepUntilMorning()">🛏️ Tidur Sampai Besok Pagi</button>
-        <button class="btn btn-secondary" onclick="powerNap()">☕ Istirahat Sebentar (+2 Jam, +25 Stamina)</button>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn-sm btn-slate" style="padding:10px 14px;" onclick="claimReward(1)">Ambil Normal (1x)</button>
+        <button type="button" class="btn-sm btn-gold" style="padding:10px 14px;" id="btn-claim-x2" onclick="claimReward(2)">📺 Gandakan Hasil (X2)</button>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- 9. MARKET / LAPAK PASAR MODAL -->
-  <div id="marketModal" class="modal-backdrop">
-    <div class="card-panel" style="max-width:540px;">
-      <div class="card-header">
-        <h2>🏪 Lapak Pasar Rindang Jaya</h2>
-        <button class="btn btn-secondary btn-sm" onclick="closeModal('marketModal')">Tutup</button>
-      </div>
-      <div id="marketModalBody"></div>
+<!-- MODAL SMARTPHONE (HP) -->
+<div class="modal-backdrop" id="modal-phone">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">📱 Smartphone Anak Rantau (Baterai ∞)</div>
+      <button type="button" class="btn-close" onclick="closeModal('modal-phone')">✕</button>
     </div>
-  </div>
-
-  <!-- 10. NPC DIALOG MODAL -->
-  <div id="npcModal" class="modal-backdrop">
-    <div class="card-panel" style="max-width:480px;">
-      <div class="card-header">
-        <h2 id="npcModalTitle">Warga Kelurahan</h2>
-        <button class="btn btn-secondary btn-sm" onclick="closeModal('npcModal')">Tutup</button>
+    <div class="modal-body">
+      <div class="phone-grid">
+        <div class="app-tile" onclick="showPhoneTab('pay')"><div class="app-icon">💳</div><div class="app-name">RantauPay</div></div>
+        <div class="app-tile" onclick="showPhoneTab('agenda')"><div class="app-icon">📅</div><div class="app-name">InfoCuaca & Agenda</div></div>
+        <div class="app-tile" onclick="showPhoneTab('maps')"><div class="app-icon">🗺️</div><div class="app-name">RindangMaps</div></div>
+        <div class="app-tile" onclick="showPhoneTab('mart')"><div class="app-icon">🏪</div><div class="app-name">RantauMart & VIP</div></div>
       </div>
-      <div id="npcModalBody"></div>
-    </div>
-  </div>
-
-  <!-- 11. FISHING MINIGAME MODAL -->
-  <div id="fishingModal" class="modal-backdrop">
-    <div class="card-panel" style="max-width:440px; text-align:center;">
-      <div class="card-header">
-        <h2>🎣 Memancing di Dermaga Sungai</h2>
-        <button class="btn btn-secondary btn-sm" onclick="cancelFishing()">Batal</button>
+      <div id="phone-screen-content" style="margin-top:12px;background:#111e17;border:1px solid #2d5239;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.5;">
+        Pilih aplikasi di atas untuk mengecek jadwal sewa mulai <strong>Tanggal 5 Bulan 2</strong>, pindah map cepat, atau aktivasi VIP.
       </div>
-      <p style="font-size:12.5px; color:#cbd5e1;">
-        Tekan tombol <b>Tarik Kail!</b> tepat saat penanda kuning berada di zona hijau!
-      </p>
-      <div class="fish-track">
-        <div id="fishSweetZone" class="fish-sweet" style="left:38%; width:24%;"></div>
-        <div id="fishCursor" class="fish-cursor" style="left:0%;"></div>
-      </div>
-      <button class="btn btn-primary" style="width:100%; font-size:15px;" onclick="hookFishNow()">🎣 Tarik Kail!</button>
-    </div>
-  </div>
-
-  <!-- 12. SMARTPHONE MODAL -->
-  <div id="phoneModal" class="modal-backdrop">
-    <div class="phone-frame">
-      <div class="phone-status">
-        <span id="phoneHeaderInfo">📱 RindangOS • 06:00</span>
-        <button class="btn btn-danger btn-sm" onclick="closeModal('phoneModal')">Tutup HP ✕</button>
-      </div>
-      <div class="phone-tabs">
-        <div class="phone-tab active" data-tab="pay" onclick="switchPhoneTab('pay')">💳 RantauPay</div>
-        <div class="phone-tab" data-tab="maps" onclick="switchPhoneTab('maps')">🗺️ RindangMaps</div>
-        <div class="phone-tab" data-tab="weather" onclick="switchPhoneTab('weather')">🌦️ Cuaca &amp; Pasar</div>
-        <div class="phone-tab" data-tab="go" onclick="switchPhoneTab('go')">🛵 RantauGo</div>
-        <div class="phone-tab" data-tab="mart" onclick="switchPhoneTab('mart')">🛒 RantauMart</div>
-      </div>
-      <div class="phone-body" id="phoneBody"></div>
-    </div>
-  </div>
-
-  <!-- 13. GAME OVER MODAL -->
-  <div id="gameOverModal" class="modal-backdrop">
-    <div class="card-panel" style="max-width:460px; text-align:center; border-color:#dc2626;">
-      <h2 style="color:#f87171; font-size:22px; margin-bottom:8px;">GAME OVER — DEATH GAME</h2>
-      <p id="gameOverReason" style="font-size:13px; color:#e2e8f0; line-height:1.5; margin-bottom:16px;"></p>
-      <button class="btn btn-primary" onclick="resetToNewCharacter()">Buat Karakter Baru dari Awal</button>
     </div>
   </div>
 </div>
 
 <script>
-// --- AUDIO ENGINE ---
-let soundEnabled = true;
-let weatherFxEnabled = true;
-let audioCtx = null;
+// ==========================================
+// STATE GAME UTAMA (GDD v9)
+// ==========================================
+const state = {
+  started: false,
+  playerName: 'Raka',
+  gender: 'Cowok',
+  year: 1,
+  month: 1,
+  day: 1,
+  hour: 6,
+  minute: 0,
+  weather: '☀️ Cerah',
+  money: 150000,
+  stamina: 100,
+  vip: false,
+  rentDueActive: false, // Baru aktif mulai Bulan 2 (Tgl 5 bulan depan)
+  rentArrears: 0,
+  area: 'halaman',
+  player: { x: 260, y: 210, speed: 3.2 },
+  bagCapacity: 8,
+  selectedSlot: -1,
+  bag: [
+    { id: 'roti', name: 'Roti Bakar', icon: '🥪', qty: 1, type: 'food', stamina: 25, freshDays: 2 },
+    { id: 'bibit_cabai', name: 'Bibit Cabai', icon: '🌱', qty: 3, type: 'seed', freshDays: 99 }
+  ],
+  plots: [
+    { x: 130, y: 150, status: 'ready', crop: 'Cabai Segar', icon: '🌶️' },
+    { x: 185, y: 150, status: 'empty', crop: null, icon: '🟫' },
+    { x: 240, y: 150, status: 'empty', crop: null, icon: '🟫' }
+  ],
+  pendingReward: null,
+  paused: false
+};
 
-function playTone(freq, duration = 0.08, type = 'triangle') {
-  if (!soundEnabled) return;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration);
-  } catch (e) {}
+const AREAS = {
+  halaman: {
+    name: 'Halaman Kontrakan',
+    bg: '#23422c',
+    objects: [
+      { id: 'door_home', x: 320, y: 95, w: 64, h: 48, label: '🏠 Pintu Rumah (Tidur/Istirahat)', color: '#92400e' },
+      { id: 'trash_bin', x: 405, y: 115, w: 34, h: 34, label: '🗑️ Tong Sampah Depan Pintu', color: '#475569' },
+      { id: 'well', x: 80, y: 110, w: 44, h: 44, label: '🪣 Sumur Tua (Isi Air)', color: '#0284c7' },
+      { id: 'portal_gang', x: 560, y: 210, w: 42, h: 90, label: '➡️ Ke Gang Asri & Simpang', color: '#facc15' },
+      { id: 'portal_river', x: 310, y: 340, w: 110, h: 36, label: '⬇️ Ke Dermaga Sungai', color: '#38bdf8' }
+    ]
+  },
+  gang: {
+    name: 'Gang Asri & Lapak Sayur',
+    bg: '#2b3a34',
+    objects: [
+      { id: 'portal_home', x: 30, y: 210, w: 42, h: 90, label: '⬅️ Pulang ke Halaman Rumah', color: '#4ade80' },
+      { id: 'wulan_stall', x: 260, y: 110, w: 86, h: 46, label: '🥬 Lapak Wulan Sari & Ibu Gosip', color: '#16a34a' },
+      { id: 'work_point', x: 460, y: 130, w: 76, h: 46, label: '🛵 Papan Kerja RantauGo', color: '#eab308' }
+    ]
+  },
+  river: {
+    name: 'Dermaga Sungai Pemancingan',
+    bg: '#1c3b47',
+    objects: [
+      { id: 'portal_home_up', x: 310, y: 25, w: 110, h: 36, label: '⬆️ Kembali ke Halaman Rumah', color: '#4ade80' },
+      { id: 'fishing_spot', x: 310, y: 250, w: 120, h: 56, label: '🎣 Spot Mancing Tanpa Umpan', color: '#38bdf8' }
+    ]
+  }
+};
+
+// ==========================================
+// START & RESPONSIVE CANVAS RESIZE
+// ==========================================
+const canvas = document.getElementById('worldCanvas');
+const ctx = canvas.getContext('2d');
+let viewW = 640, viewH = 380;
+
+function resizeViewport() {
+  const root = document.getElementById('game-root');
+  viewW = root.clientWidth || window.innerWidth;
+  viewH = root.clientHeight || window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(viewW * dpr);
+  canvas.height = Math.floor(viewH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeViewport);
+window.addEventListener('orientationchange', () => setTimeout(resizeViewport, 150));
+resizeViewport();
+
+function selectGender(g) {
+  state.gender = g;
+  document.getElementById('g-cowok').classList.toggle('active', g === 'Cowok');
+  document.getElementById('g-cewek').classList.toggle('active', g === 'Cewek');
 }
 
-// --- ORIENTATION LOCK ---
-function tryLockLandscape() {
-  const el = document.documentElement;
-  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-  if (screen.orientation && screen.orientation.lock) {
-    screen.orientation.lock('landscape').catch(() => {
-      showToast("Miringkan HP/iPad secara fisik (pastikan Kunci Orientasi mati).");
-    });
+function startGame() {
+  const input = document.getElementById('player-name-input').value.trim();
+  if (input) state.playerName = input;
+  state.started = true;
+  document.getElementById('start-screen').style.display = 'none';
+  updateHUD();
+  showToast(`Halo ${state.playerName}! Masa tenggang bebas sewa aktif penuh sepanjang Bulan 1.`);
+}
+
+// ==========================================
+// VIRTUAL JOYSTICK & KEYBOARD CONTROLS
+// ==========================================
+const joy = { active: false, dx: 0, dy: 0 };
+const joyZone = document.getElementById('joystick-zone');
+const joyKnob = document.getElementById('joystick-knob');
+
+function handleJoyMove(clientX, clientY) {
+  const rect = joyZone.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const maxR = rect.width * 0.36;
+  let vx = clientX - cx;
+  let vy = clientY - cy;
+  const dist = Math.hypot(vx, vy);
+  if (dist > maxR) {
+    vx = (vx / dist) * maxR;
+    vy = (vy / dist) * maxR;
+  }
+  joyKnob.style.transform = `translate(${vx}px, ${vy}px)`;
+  joy.dx = vx / maxR;
+  joy.dy = vy / maxR;
+}
+
+joyZone.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  joy.active = true;
+  const t = e.touches[0];
+  handleJoyMove(t.clientX, t.clientY);
+}, { passive: false });
+
+joyZone.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  if (!joy.active) return;
+  const t = e.touches[0];
+  handleJoyMove(t.clientX, t.clientY);
+}, { passive: false });
+
+function resetJoy() {
+  joy.active = false;
+  joy.dx = 0;
+  joy.dy = 0;
+  joyKnob.style.transform = 'translate(0px, 0px)';
+}
+joyZone.addEventListener('touchend', resetJoy);
+joyZone.addEventListener('touchcancel', resetJoy);
+
+const keys = {};
+window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; if (e.key === ' ') triggerContextAction(); });
+window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+// ==========================================
+// BAG / TAS SYSTEM (8 SLOT + MAKAN + BUANG)
+// ==========================================
+function addItemToBag(newItem) {
+  const existing = state.bag.find(i => i.id === newItem.id && i.freshDays === newItem.freshDays);
+  if (existing) {
+    existing.qty += newItem.qty;
+    updateHUD();
+    return true;
+  }
+  if (state.bag.length >= state.bagCapacity) {
+    showToast('🎒 Tas penuh (8/8)! Kosongkan atau buang barang dulu.');
+    return false;
+  }
+  state.bag.push({ ...newItem });
+  updateHUD();
+  return true;
+}
+
+function openBagModal() {
+  state.paused = true;
+  state.selectedSlot = state.bag.length > 0 ? 0 : -1;
+  renderBagGrid();
+  document.getElementById('modal-bag').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  state.paused = false;
+}
+
+function renderBagGrid() {
+  document.getElementById('bag-modal-title').textContent = `🎒 Tas Ransel Kecil (${state.bag.length}/${state.bagCapacity} Slot)`;
+  document.getElementById('vip-status-pill').textContent = state.vip ? '👑 Membership VIP Aktif' : 'Status: Reguler (Free)';
+  const grid = document.getElementById('bag-grid');
+  grid.innerHTML = '';
+
+  for (let idx = 0; idx < state.bagCapacity; idx++) {
+    const item = state.bag[idx];
+    const div = document.createElement('div');
+    if (item) {
+      div.className = 'bag-slot' + (state.selectedSlot === idx ? ' selected' : '');
+      const isStale = item.freshDays <= 0;
+      const freshHtml = item.type === 'food' || item.type === 'crop' || item.type === 'fish'
+        ? `<span class="fresh-tag ${isStale ? 'fresh-stale' : 'fresh-ok'}">${isStale ? 'Basi!' : 'Segar (' + item.freshDays + 'h)'}</span>`
+        : '';
+      div.innerHTML = `
+        <span class="qty">×${item.qty}</span>
+        <div style="font-size:22px;">${item.icon}</div>
+        <div style="font-size:11px;font-weight:700;margin-top:2px;">${item.name}</div>
+        ${freshHtml}
+      `;
+      div.onclick = () => { state.selectedSlot = idx; renderBagGrid(); };
+    } else {
+      div.className = 'bag-slot empty';
+      div.innerHTML = `<div style="font-size:11px;color:#64748b;">Slot ${idx + 1}<br/>Kosong</div>`;
+    }
+    grid.appendChild(div);
+  }
+
+  const info = document.getElementById('bag-selected-info');
+  const btnUse = document.getElementById('btn-use-item');
+  const btnTrash = document.getElementById('btn-trash-item');
+
+  if (state.selectedSlot >= 0 && state.bag[state.selectedSlot]) {
+    const it = state.bag[state.selectedSlot];
+    info.innerHTML = `<strong>${it.icon} ${it.name}</strong> (Jumlah: ${it.qty}) — ${
+      it.type === 'food' ? 'Bisa dimakan untuk memulihkan stamina.' :
+      it.type === 'seed' ? 'Bisa ditanam di petak kebun kosong.' :
+      'Hasil panen/tangkapan siap jual atau dimasak.'
+    }`;
+    btnUse.disabled = !(it.type === 'food' || it.type === 'fish');
+    btnTrash.disabled = false;
   } else {
-    showToast("Miringkan HP/iPad secara fisik (pastikan Kunci Orientasi mati).");
+    info.textContent = 'Pilih salah satu slot isi tas untuk melihat detail item.';
+    btnUse.disabled = true;
+    btnTrash.disabled = true;
   }
 }
 
-window.addEventListener('load', () => {
-  if (screen.orientation && screen.orientation.lock) {
-    screen.orientation.lock('landscape').catch(() => {});
+function useSelectedItem() {
+  const it = state.bag[state.selectedSlot];
+  if (!it) return;
+  if (it.freshDays <= 0) {
+    state.stamina = Math.max(5, state.stamina - 20);
+    showToast('🤢 Aduh! Kamu memakan makanan basi, stamina turun -20%!');
+  } else {
+    const gain = it.stamina || 20;
+    state.stamina = Math.min(100, state.stamina + gain);
+    showToast(`😋 Memakan ${it.name}, stamina pulih +${gain}%!`);
   }
-});
+  it.qty -= 1;
+  if (it.qty <= 0) {
+    state.bag.splice(state.selectedSlot, 1);
+    state.selectedSlot = state.bag.length > 0 ? 0 : -1;
+  }
+  updateHUD();
+  renderBagGrid();
+}
 
-// --- DATABASES ---
-const CROPS_DB = {
-  cabai: { name: "Cabai Rawit", icon: "🌶️", seedCost: 15000, baseSell: 42000, days: 2 },
-  bayam: { name: "Bayam Segar", icon: "🥬", seedCost: 10000, baseSell: 26000, days: 1 },
-  tomat: { name: "Tomat Merah", icon: "🍅", seedCost: 20000, baseSell: 58000, days: 3 }
-};
+function trashSelectedItem() {
+  const it = state.bag[state.selectedSlot];
+  if (!it) return;
+  showToast(`🗑️ Membuang ${it.name} ke Tong Sampah dengan tertib.`);
+  state.bag.splice(state.selectedSlot, 1);
+  state.selectedSlot = state.bag.length > 0 ? 0 : -1;
+  updateHUD();
+  renderBagGrid();
+}
 
-const FISH_DB = [
-  { id: "lele", name: "Ikan Lele Sungai", icon: "🐟", baseSell: 22000, weight: 35 },
-  { id: "nila", name: "Ikan Nila Segar", icon: "🐠", baseSell: 30000, weight: 30 },
-  { id: "gurame", name: "Ikan Gurame Rindang", icon: "🐡", baseSell: 52000, weight: 20 },
-  { id: "patin", name: "Ikan Patin Emas", icon: "🦈", baseSell: 75000, weight: 15 }
-];
+// ==========================================
+// MINI-GAME PANEN KE KERANJANG & REWARD X2
+// ==========================================
+let harvestPlotRef = null;
+let harvestCount = 0;
 
-const WEATHERS = [
-  { id: "cerah", label: "☀️ Cerah Terik", rain: false },
-  { id: "berawan", label: "⛅ Berawan Sejuk", rain: false },
-  { id: "hujan", label: "🌧️ Hujan Gerimis", rain: true },
-  { id: "badai", label: "⛈️ Hujan Badai (Macet)", rain: true }
-];
+function openHarvestMiniGame(plot) {
+  harvestPlotRef = plot;
+  harvestCount = 0;
+  state.paused = true;
+  const arena = document.getElementById('harvest-arena');
+  arena.querySelectorAll('.crop-target').forEach(el => el.remove());
+  document.getElementById('harvest-caught').textContent = '0';
+  document.getElementById('modal-harvest').classList.add('open');
 
-const MAP_NAMES = {
-  yard: "📍 Halaman Rumah",
-  market: "📍 Pasar & Gang Asri",
-  rt_house: "📍 Dalam Rumah Pak RT",
-  river: "📍 Dermaga Sungai"
-};
+  for (let i = 0; i < 5; i++) {
+    const el = document.createElement('div');
+    el.className = 'crop-target';
+    el.textContent = plot.icon;
+    el.style.left = (24 + i * 56) + 'px';
+    el.style.top = (28 + (i % 2) * 58) + 'px';
+    el.onclick = () => {
+      el.remove();
+      harvestCount++;
+      document.getElementById('harvest-caught').textContent = harvestCount;
+      if (harvestCount >= 5) {
+        document.getElementById('modal-harvest').classList.remove('open');
+        harvestPlotRef.status = 'empty';
+        harvestPlotRef.crop = null;
+        harvestPlotRef.icon = '🟫';
+        openRewardPopup({
+          id: 'cabai_segar',
+          name: 'Cabai Segar Rindang',
+          icon: '🌶️',
+          qty: 2,
+          type: 'crop',
+          freshDays: 2
+        });
+      }
+    };
+    arena.appendChild(el);
+  }
+}
 
-let state = null;
-let selectedGender = "Cowok";
-let prologueStep = 0;
-let activePhoneTab = "pay";
-let isPaused = true;
-let isTransitioning = false;
+function startFishingAction() {
+  if (state.stamina < 12) {
+    showToast('⚡ Stamina terlalu rendah untuk memancing!');
+    return;
+  }
+  state.stamina -= 12;
+  updateHUD();
+  const catches = [
+    { id: 'ikan_nila', name: 'Ikan Nila Sungai', icon: '🐟', qty: 1, type: 'fish', stamina: 30, freshDays: 2 },
+    { id: 'ikan_gurame', name: 'Gurame Rindang', icon: '🐠', qty: 1, type: 'fish', stamina: 40, freshDays: 2 },
+    { id: 'ikan_lele', name: 'Lele Kumis', icon: '🐡', qty: 1, type: 'fish', stamina: 25, freshDays: 2 }
+  ];
+  const pick = catches[Math.floor(Math.random() * catches.length)];
+  openRewardPopup(pick);
+}
 
-function createFreshState(name, gender) {
-  const plots = [];
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 4; c++) {
-      plots.push({
-        id: r * 4 + c,
-        x: 215 + c * 58,
-        y: 225 + r * 58,
-        tilled: false,
-        watered: false,
-        crop: null,
-        growth: 0
-      });
+function openRewardPopup(itemObj) {
+  state.paused = true;
+  state.pendingReward = itemObj;
+  document.getElementById('reward-icon').textContent = itemObj.icon;
+  document.getElementById('reward-desc').textContent = `${itemObj.name} ×${itemObj.qty}`;
+  const btnX2 = document.getElementById('btn-claim-x2');
+  if (state.vip) {
+    btnX2.textContent = '👑 Klaim Instan X2 (VIP)';
+    document.getElementById('reward-sub').textContent = 'Keistimewaan VIP aktif: klaim bonus X2 langsung tanpa iklan!';
+  } else {
+    btnX2.textContent = '📺 Gandakan Hasil (X2)';
+    document.getElementById('reward-sub').textContent = 'Tonton iklan singkat untuk menggandakan hasil menjadi 2× lipat!';
+  }
+  document.getElementById('modal-reward').classList.add('open');
+}
+
+function claimReward(multiplier) {
+  if (!state.pendingReward) return;
+  const finalItem = { ...state.pendingReward, qty: state.pendingReward.qty * multiplier };
+  if (multiplier === 2 && !state.vip) {
+    showToast('📺 Memutar iklan singkat... Bonus X2 berhasil diklaim!');
+  } else if (multiplier === 2 && state.vip) {
+    showToast('👑 VIP Instan! Hasil digandakan menjadi X2 tanpa iklan!');
+  }
+  addItemToBag(finalItem);
+  state.pendingReward = null;
+  closeModal('modal-reward');
+}
+
+// ==========================================
+// KONTEKS AKSI & PINDAH MAP
+// ==========================================
+let currentTarget = null;
+
+function findNearestInteractable() {
+  const px = state.player.x;
+  const py = state.player.y;
+  if (state.area === 'halaman') {
+    for (const p of state.plots) {
+      if (Math.hypot(px - p.x, py - p.y) < 42) {
+        return { kind: 'plot', data: p, label: p.status === 'ready' ? 'Panen Kebun (Mini-Game)' : 'Tanam Bibit Cabai' };
+      }
     }
   }
-  return {
-    name: name || "Rantau",
-    gender: gender || "Cowok",
-    currentMap: "yard",
-    year: 1,
-    month: 1,
-    day: 1,
-    minutes: 6 * 60,
-    money: 250000,
-    stamina: 100,
-    maxStamina: 100,
-    water: 5,
-    maxWater: 5,
-    rentDue: 150000,
-    rentArrearsMonths: 0,
-    weather: WEATHERS[0],
-    marketMod: 1.0,
-    marketLabel: "Normal (100%)",
-    selectedSeed: "cabai",
-    seeds: { cabai: 3, bayam: 2, tomat: 1 },
-    harvest: { cabai: 0, bayam: 0, tomat: 0 },
-    fishBag: { lele: 0, nila: 0, gurame: 0, patin: 0 },
-    affinity: { herman: 1, wulan: 1 },
-    talkedToday: { herman: false, wulan: false },
-    workedToday: false,
-    player: { x: 150, y: 245, speed: 165 },
-    plots
-  };
+  const areaObj = AREAS[state.area];
+  for (const obj of areaObj.objects) {
+    const cx = obj.x + obj.w / 2;
+    const cy = obj.y + obj.h / 2;
+    if (Math.hypot(px - cx, py - cy) < 58) {
+      return { kind: 'obj', data: obj, label: obj.label };
+    }
+  }
+  return null;
 }
 
-// --- MAP TRANSITION SYSTEM ---
-function switchMap(targetMap, spawnX, spawnY) {
-  if (isTransitioning) return;
-  isTransitioning = true;
-  isPaused = true;
+function triggerContextAction() {
+  if (!state.started || state.paused) return;
+  const target = findNearestInteractable();
+  if (!target) {
+    showToast('Tidak ada objek di dekatmu. Gerakkan joystick mendekati kebun, pintu, atau dermaga.');
+    return;
+  }
 
-  const overlay = document.getElementById('mapTransitionOverlay');
-  document.getElementById('transitionTitle').textContent = `Menuju ${MAP_NAMES[targetMap].replace('📍 ', '')}`;
-  document.getElementById('transitionSub').textContent = "Waktu dijeda sejenak selama perpindahan area...";
-  overlay.classList.add('active');
-  playTone(420, 0.08);
+  if (target.kind === 'plot') {
+    const plot = target.data;
+    if (plot.status === 'ready') {
+      openHarvestMiniGame(plot);
+    } else {
+      const seed = state.bag.find(i => i.id === 'bibit_cabai');
+      if (!seed || seed.qty <= 0) {
+        showToast('🌱 Bibit di Tas habis! Beli bibit di Lapak Wulan Sari.');
+        return;
+      }
+      seed.qty -= 1;
+      if (seed.qty <= 0) state.bag = state.bag.filter(i => i !== seed);
+      plot.status = 'ready';
+      plot.crop = 'Cabai Segar';
+      plot.icon = '🌶️';
+      updateHUD();
+      showToast('🌱 Bibit ditanam & disiram! Siap dipanen.');
+    }
+    return;
+  }
 
+  const id = target.data.id;
+  if (id === 'portal_gang') switchArea('gang', 95, 240);
+  else if (id === 'portal_home') switchArea('halaman', 515, 240);
+  else if (id === 'portal_river') switchArea('river', 350, 85);
+  else if (id === 'portal_home_up') switchArea('halaman', 350, 295);
+  else if (id === 'fishing_spot') startFishingAction();
+  else if (id === 'trash_bin') openBagModal();
+  else if (id === 'well') {
+    state.stamina = Math.min(100, state.stamina + 10);
+    updateHUD();
+    showToast('🪣 Membasuh muka dengan air sumur segar (+10% Stamina).');
+  } else if (id === 'door_home') {
+    advanceNextDay();
+  } else if (id === 'wulan_stall') {
+    if (state.money >= 15000) {
+      if (addItemToBag({ id: 'bibit_cabai', name: 'Bibit Cabai', icon: '🌱', qty: 3, type: 'seed', freshDays: 99 })) {
+        state.money -= 15000;
+        updateHUD();
+        showToast('🥬 Membeli 3 Bibit Cabai dari Wulan Sari (-Rp 15.000).');
+      }
+    } else {
+      showToast('💰 Uang tidak cukup untuk membeli bibit.');
+    }
+  } else if (id === 'work_point') {
+    if (state.stamina < 20) {
+      showToast('⚡ Stamina kurang untuk mengambil shift kerja!');
+      return;
+    }
+    state.stamina -= 20;
+    state.money += 45000;
+    state.hour = Math.min(23, state.hour + 2);
+    updateHUD();
+    showToast('🛵 Selesai kerja shift RantauGo! Upah +Rp 45.000.');
+  }
+}
+
+function switchArea(targetArea, spawnX, spawnY) {
+  const curtain = document.getElementById('fade-curtain');
+  curtain.textContent = `Menuju ${AREAS[targetArea].name}...`;
+  curtain.classList.add('active');
+  state.paused = true;
   setTimeout(() => {
-    state.currentMap = targetMap;
+    state.area = targetArea;
     state.player.x = spawnX;
     state.player.y = spawnY;
     updateHUD();
-  }, 260);
-
-  setTimeout(() => {
-    overlay.classList.remove('active');
-    isTransitioning = false;
-    isPaused = false;
-  }, 560);
+    curtain.classList.remove('active');
+    state.paused = false;
+  }, 320);
 }
 
-// --- NAVIGATION & MENUS ---
-function openScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  if (id) document.getElementById(id).classList.add('active');
-}
-
-function selectGender(g) {
-  selectedGender = g;
-  document.getElementById('gCowok').classList.toggle('selected', g === 'Cowok');
-  document.getElementById('gCewek').classList.toggle('selected', g === 'Cewek');
-  playTone(520, 0.06);
-}
-
-function startPrologue() {
-  tryLockLandscape();
-  const rawName = document.getElementById('playerNameInput').value.trim();
-  const finalName = rawName.length > 0 ? rawName : "Rantau";
-  state = createFreshState(finalName, selectedGender);
-  rollDailyWeather(true);
-  rollWeeklyMarket();
-  prologueStep = 0;
-  renderPrologue();
-  openScreen('prologueScreen');
-  playTone(600, 0.1);
-}
-
-function renderPrologue() {
-  const tag = document.getElementById('proSceneTag');
-  const txt = document.getElementById('proText');
-  const btn = document.getElementById('proNextBtn');
-  if (prologueStep === 0) {
-    tag.textContent = "Adegan 1 — Stasiun / Terminal Subuh (Hujan Gerimis)";
-    txt.textContent = `Berbekal ijazah, satu koper usang, dan sisa tabungan Rp 250.000, ${state.name} meninggalkan kampung halaman menuju rumah kontrakan kecil di Kelurahan Rindang Jaya.`;
-    btn.textContent = "Lanjut Adegan 2 →";
-  } else {
-    tag.textContent = "Adegan 2 — Sambutan Pak RT Herman di Halaman Kontrakan";
-    txt.textContent = `"Selamat datang di Kelurahan Rindang Jaya, ${state.name}! Pekarangan di samping ini bisa kamu tanami. Kalau mau jual hasil panen atau beli bibit, jalan saja lewat gerbang kanan ke Pasar & Gang Asri. Ingat, rumah warga tutup pukul 23.30 malam!"`;
-    btn.textContent = "Mulai Hari Pertama →";
-  }
-}
-
-function nextPrologueStep() {
-  playTone(550, 0.07);
-  if (prologueStep === 0) {
-    prologueStep = 1;
-    renderPrologue();
-  } else {
-    enterGameWorld();
-  }
-}
-
-function enterGameWorld() {
-  openScreen(null);
-  document.getElementById('hud').classList.add('active');
-  isPaused = false;
-  updateHUD();
-  showToast(`Selamat datang, ${state.name}!`);
-}
-
-function exitToMenu() {
-  isPaused = true;
-  document.getElementById('hud').classList.remove('active');
-  openScreen('mainMenu');
-}
-
-// --- SAVE / LOAD ---
-function quickSave() {
-  if (!state) return;
-  localStorage.setItem('ars_v2_slot_1', JSON.stringify(state));
-  playTone(740, 0.1);
-  showToast("Progres disimpan ke Slot 1!");
-}
-
-function openLoadScreen() {
-  const list = document.getElementById('saveSlotsList');
-  list.innerHTML = "";
-  for (let i = 1; i <= 3; i++) {
-    const raw = localStorage.getItem(`ars_v2_slot_${i}`);
-    const div = document.createElement('div');
-    div.className = 'slot-item';
-    if (raw) {
-      const data = JSON.parse(raw);
-      div.innerHTML = `
-        <div>
-          <b>Slot ${i}: ${data.name} (${data.gender})</b>
-          <div style="font-size:11px; color:#94a3b8;">Thn ${data.year} • Bln ${data.month} • Tgl ${data.day} • Rp ${data.money.toLocaleString('id-ID')}</div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="loadSlot(${i})">Muat</button>
-      `;
-    } else {
-      div.innerHTML = `
-        <div><span style="color:#64748b;">Slot ${i}: Kosong</span></div>
-        <button class="btn btn-secondary btn-sm" disabled>Kosong</button>
-      `;
-    }
-    list.appendChild(div);
-  }
-  openScreen('loadGameScreen');
-}
-
-function loadSlot(slot) {
-  const raw = localStorage.getItem(`ars_v2_slot_${slot}`);
-  if (!raw) return;
-  state = JSON.parse(raw);
-  tryLockLandscape();
-  enterGameWorld();
-  showToast(`Slot ${slot} berhasil dimuat!`);
-}
-
-function toggleSound() {
-  soundEnabled = !soundEnabled;
-  document.getElementById('soundToggleBtn').textContent = soundEnabled ? "Aktif" : "Mati";
-}
-
-function toggleWeatherFx() {
-  weatherFxEnabled = !weatherFxEnabled;
-  document.getElementById('weatherFxBtn').textContent = weatherFxEnabled ? "Aktif" : "Mati";
-}
-
-// --- WEATHER & WEEKLY MARKET ---
-function rollDailyWeather(forceClear = false) {
-  state.weather = forceClear ? WEATHERS[0] : WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
-  if (state.weather.rain) {
-    state.plots.forEach(p => { if (p.tilled) p.watered = true; });
-  }
-}
-
-function rollWeeklyMarket() {
-  const roll = Math.random();
-  if (roll < 0.33) {
-    state.marketMod = 0.75;
-    state.marketLabel = "Turun (-25% — Borong Bibit di Pasar!)";
-  } else if (roll < 0.68) {
-    state.marketMod = 1.0;
-    state.marketLabel = "Normal (100%)";
-  } else {
-    state.marketMod = 1.45;
-    state.marketLabel = "Melonjak (+45% — Jual Panen di Pasar!)";
-  }
-}
-
-// --- TIME, SLEEP & DAY ADVANCE ---
-function advanceDay(wakeHour) {
-  state.plots.forEach(p => {
-    if (p.crop && p.watered) p.growth += 1;
-    p.watered = false;
-  });
-
+function advanceNextDay() {
   state.day += 1;
   if (state.day > 30) {
     state.day = 1;
@@ -809,987 +1187,195 @@ function advanceDay(wakeHour) {
       state.year += 1;
     }
   }
+  state.hour = 6;
+  state.minute = 0;
+  state.stamina = 100;
 
-  if (state.day % 7 === 1) rollWeeklyMarket();
-
-  if (state.day === 5) {
-    if (state.rentDue > 0) state.rentArrearsMonths += 1;
-    state.rentDue += 150000;
-    if (state.rentArrearsMonths >= 3) {
-      triggerGameOver("Tunggakan sewa kontrakan sudah menembus 3 bulan penuh! Pemilik kontrakan menyita kunci rumah dan kamu diusir dari Kelurahan Rindang Jaya.");
-      return;
+  // Pembusukan makanan di dalam tas
+  state.bag.forEach(item => {
+    if (item.type === 'food' || item.type === 'crop' || item.type === 'fish') {
+      item.freshDays -= 1;
     }
-  }
-
-  state.minutes = wakeHour * 60;
-  state.stamina = state.maxStamina;
-  state.workedToday = false;
-  state.talkedToday = { herman: false, wulan: false };
-  rollDailyWeather(false);
-  localStorage.setItem('ars_v2_slot_1', JSON.stringify(state));
-  updateHUD();
-  showToast(`Hari baru! Cuaca: ${state.weather.label}`);
-}
-
-function sleepUntilMorning() {
-  closeModal('houseModal');
-  const hr = Math.floor(state.minutes / 60);
-  const wakeHour = (hr >= 23 || hr < 6) ? 9 : 6;
-  playTone(440, 0.15);
-  advanceDay(wakeHour);
-}
-
-function powerNap() {
-  closeModal('houseModal');
-  state.minutes += 120;
-  state.stamina = Math.min(state.maxStamina, state.stamina + 25);
-  playTone(520, 0.1);
-  showToast("Istirahat 2 jam selesai (+25 Stamina).");
-  if (state.minutes >= 26 * 60) passOutAtNight();
-  updateHUD();
-}
-
-function passOutAtNight() {
-  isPaused = true;
-  document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
-  const fee = 35000;
-  if (state.money < fee) {
-    triggerGameOver("Kamu pingsan kelelahan lewat pukul 02.00 dini hari dan tidak punya biaya berobat di Klinik Dokter.");
-    return;
-  }
-  state.money -= fee;
-  alert("Kamu pingsan melewati pukul 02.00 dini hari! Kamu dirawat di Klinik Dokter (-Rp 35.000) dan bangun di kontrakan esok pagi.");
-  state.currentMap = "yard";
-  state.player.x = 150;
-  state.player.y = 245;
-  isPaused = false;
-  advanceDay(6);
-}
-
-function triggerGameOver(reason) {
-  isPaused = true;
-  document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
-  document.getElementById('gameOverReason').textContent = reason;
-  document.getElementById('gameOverModal').classList.add('active');
-}
-
-function resetToNewCharacter() {
-  closeModal('gameOverModal');
-  document.getElementById('hud').classList.remove('active');
-  openScreen('newGameScreen');
-}
-
-function closeModal(id) {
-  document.getElementById(id).classList.remove('active');
-  isPaused = false;
-}
-
-// --- MAP OBJECTS & INTERACTIONS ---
-function dist(ax, ay, bx, by) {
-  return Math.hypot(ax - bx, ay - by);
-}
-
-function getNearbyTarget() {
-  if (!state) return null;
-  const px = state.player.x;
-  const py = state.player.y;
-  const map = state.currentMap;
-
-  if (map === "yard") {
-    // Portal East -> Market & Gang Asri
-    if (px >= 585 && py >= 165 && py <= 245) return { type: 'portal', to: 'market', sx: 85, sy: 215, label: '➡️ Ke Pasar & Gang Asri' };
-    // House Door
-    if (dist(px, py, 145, 185) < 46) return { type: 'house', label: '🏠 Masuk Kontrakan' };
-    // Well
-    if (dist(px, py, 115, 360) < 46) return { type: 'well', label: '🪣 Isi Air Sumur' };
-
-    // Plots
-    let nearestPlot = null;
-    let minD = 42;
-    for (const p of state.plots) {
-      const d = dist(px, py, p.x + 24, p.y + 24);
-      if (d < minD) { minD = d; nearestPlot = p; }
-    }
-    if (nearestPlot) {
-      const cropInfo = nearestPlot.crop ? CROPS_DB[nearestPlot.crop] : null;
-      if (!nearestPlot.tilled) return { type: 'plot', plot: nearestPlot, label: '⛏️ Cangkul Tanah' };
-      if (!nearestPlot.crop) return { type: 'plot', plot: nearestPlot, label: `🌱 Tanam ${CROPS_DB[state.selectedSeed].name}` };
-      if (nearestPlot.growth >= cropInfo.days) return { type: 'plot', plot: nearestPlot, label: `🧺 Panen ${cropInfo.name}` };
-      if (!nearestPlot.watered) return { type: 'plot', plot: nearestPlot, label: '💧 Siram Tanaman' };
-      return { type: 'plot', plot: nearestPlot, label: '🌿 Sudah Disiram' };
-    }
-  } else if (map === "market") {
-    // Portal West -> Yard
-    if (px <= 75 && py >= 175 && py <= 255) return { type: 'portal', to: 'yard', sx: 565, sy: 205, label: '⬅️ Ke Halaman Rumah' };
-    // Portal South -> Dermaga Sungai
-    if (py >= 385 && px >= 295 && px <= 385) return { type: 'portal', to: 'river', sx: 340, sy: 120, label: '⬇️ Ke Dermaga Sungai' };
-    // Lapak Pasar Wulan Sari
-    if (dist(px, py, 210, 175) < 55) return { type: 'market_stall', label: '🏪 Lapak Pasar (Jual/Beli)' };
-    // Pak RT Herman NPC
-    if (dist(px, py, 445, 225) < 46) return { type: 'npc_herman', label: '🗣️ Bicara Pak RT Herman' };
-    // Pak RT House Door
-    if (dist(px, py, 515, 165) < 46) return { type: 'rt_door', label: '🚪 Pintu Rumah Pak RT' };
-  } else if (map === "rt_house") {
-    // Exit Door
-    if (py >= 345 && px >= 295 && px <= 385) return { type: 'portal', to: 'market', sx: 515, sy: 185, label: '🚪 Keluar ke Gang Asri' };
-    // Arsip Table
-    if (dist(px, py, 340, 185) < 55) return { type: 'rt_arsip', label: '📜 Baca Arsip Kelurahan' };
-  } else if (map === "river") {
-    // Portal North -> Market & Gang Asri
-    if (py <= 105 && px >= 295 && px <= 385) return { type: 'portal', to: 'market', sx: 340, sy: 365, label: '⬆️ Ke Pasar & Gang Asri' };
-    // Fishing Spot at Pier End
-    if (dist(px, py, 340, 290) < 52) return { type: 'fish_spot', label: '🎣 Mancing (Tanpa Umpan)' };
-  }
-
-  return { type: 'none', label: '📱 Buka HP' };
-}
-
-function triggerContextAction() {
-  if (!state || isPaused) return;
-  const target = getNearbyTarget();
-  if (!target || target.type === 'none') {
-    openPhone();
-    return;
-  }
-
-  if (target.type === 'portal') {
-    switchMap(target.to, target.sx, target.sy);
-    return;
-  }
-
-  if (target.type === 'house') {
-    isPaused = true;
-    document.getElementById('houseModal').classList.add('active');
-    playTone(480, 0.08);
-    return;
-  }
-
-  if (target.type === 'well') {
-    state.water = state.maxWater;
-    playTone(620, 0.1);
-    showToast("Gembor terisi penuh dari Sumur Tua (5/5)!");
-    updateHUD();
-    return;
-  }
-
-  if (target.type === 'plot') {
-    const p = target.plot;
-    if (!p.tilled) {
-      if (!consumeStamina(5)) return;
-      p.tilled = true;
-      if (state.weather.rain) p.watered = true;
-      playTone(320, 0.07);
-      showToast("Tanah dicangkul. Bawa hasil panen ke Pasar untuk dijual!");
-    } else if (!p.crop) {
-      const sKey = state.selectedSeed;
-      if (state.seeds[sKey] <= 0) {
-        showToast(`Bibit ${CROPS_DB[sKey].name} habis! Beli di Lapak Pasar.`);
-        return;
-      }
-      state.seeds[sKey] -= 1;
-      p.crop = sKey;
-      p.growth = 0;
-      playTone(540, 0.07);
-      showToast(`Menanam bibit ${CROPS_DB[sKey].name}.`);
-    } else {
-      const cInfo = CROPS_DB[p.crop];
-      if (p.growth >= cInfo.days) {
-        if (!consumeStamina(3)) return;
-        state.harvest[p.crop] += 1;
-        p.crop = null;
-        p.growth = 0;
-        p.watered = false;
-        playTone(760, 0.12);
-        showToast(`Panen 1 ${cInfo.name}! Bawa ke Lapak Pasar untuk dijual.`);
-      } else if (!p.watered) {
-        if (state.water <= 0) {
-          showToast("Air habis! Isi ulang di Sumur Tua.");
-          return;
-        }
-        if (!consumeStamina(4)) return;
-        state.water -= 1;
-        p.watered = true;
-        playTone(660, 0.08);
-        showToast("Tanaman disiram!");
-      } else {
-        showToast(`Tanaman tumbuh (${p.growth}/${cInfo.days} hari).`);
-      }
-    }
-    updateHUD();
-    return;
-  }
-
-  if (target.type === 'market_stall') {
-    openMarketStall();
-    return;
-  }
-
-  if (target.type === 'npc_herman') {
-    talkToHerman();
-    return;
-  }
-
-  if (target.type === 'rt_door') {
-    tryEnterRtHouse();
-    return;
-  }
-
-  if (target.type === 'rt_arsip') {
-    isPaused = true;
-    document.getElementById('npcModalTitle').textContent = "📜 Catatan Arsip Pak RT Herman";
-    document.getElementById('npcModalBody').innerHTML = `
-      <p style="line-height:1.6; color:#e2e8f0; margin-bottom:10px;">
-        Di atas meja kayu terdapat buku catatan kelurahan: <i>"Harga komoditas Pasar Rindang Jaya selalu diacak ulang setiap hari Senin. Warga juga sering mencari ikan patin emas di Dermaga Sungai saat cuaca mendung."</i>
-      </p>
-      <div style="font-size:11.5px; color:#fbbf24;">Petunjuk rahasia terbuka karena keakrabanmu dengan Pak RT!</div>
-    `;
-    document.getElementById('npcModal').classList.add('active');
-    return;
-  }
-
-  if (target.type === 'fish_spot') {
-    startFishingMinigame();
-    return;
-  }
-}
-
-function consumeStamina(cost) {
-  if (state.stamina < cost) {
-    showToast("Stamina terlalu rendah! Makan di Pasar/HP atau tidur.");
-    return false;
-  }
-  state.stamina -= cost;
-  return true;
-}
-
-function selectSeed(seedKey) {
-  state.selectedSeed = seedKey;
-  document.querySelectorAll('.seed-chip').forEach(el => {
-    el.classList.toggle('active', el.dataset.seed === seedKey);
   });
-  updateHUD();
-}
 
-// --- MARKET STALL (SELL CROPS & FISH DIRECTLY AT MARKET) ---
-function openMarketStall() {
-  isPaused = true;
-  if (!state.talkedToday.wulan) {
-    state.talkedToday.wulan = true;
-    state.affinity.wulan += 1;
-  }
-  renderMarketStall();
-  document.getElementById('marketModal').classList.add('active');
-  playTone(620, 0.08);
-}
-
-function renderMarketStall() {
-  const body = document.getElementById('marketModalBody');
-  let cropCount = 0;
-  let cropTotal = 0;
-  let cropLines = [];
-  for (const k of Object.keys(state.harvest)) {
-    const q = state.harvest[k];
-    if (q > 0) {
-      const val = Math.round(q * CROPS_DB[k].baseSell * state.marketMod);
-      cropCount += q;
-      cropTotal += val;
-      cropLines.push(`${CROPS_DB[k].icon} ${CROPS_DB[k].name} x${q} (Rp ${val.toLocaleString('id-ID')})`);
-    }
-  }
-
-  let fishCount = 0;
-  let fishTotal = 0;
-  let fishLines = [];
-  for (const f of FISH_DB) {
-    const q = state.fishBag[f.id] || 0;
-    if (q > 0) {
-      const val = Math.round(q * f.baseSell * state.marketMod);
-      fishCount += q;
-      fishTotal += val;
-      fishLines.push(`${f.icon} ${f.name} x${q} (Rp ${val.toLocaleString('id-ID')})`);
-    }
-  }
-
-  body.innerHTML = `
-    <div style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">
-      <b>Wulan Sari:</b> "Selamat datang di Lapak Pasar Rindang! Harga pasar minggu ini: <span style="color:#fbbf24;">${state.marketLabel}</span>."
-    </div>
-    <div class="app-card">
-      <div class="app-row">
-        <div>
-          <b>🧺 Jual Hasil Kebun di Tas</b>
-          <div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">
-            ${cropCount > 0 ? cropLines.join('<br/>') : 'Belum ada hasil panen di tas.'}
-          </div>
-        </div>
-        <button class="btn btn-success btn-sm" ${cropCount === 0 ? 'disabled' : ''} onclick="sellAllCropsAtMarket()">
-          Jual (+Rp ${cropTotal.toLocaleString('id-ID')})
-        </button>
-      </div>
-    </div>
-    <div class="app-card">
-      <div class="app-row">
-        <div>
-          <b>🐟 Jual Hasil Pancingan di Tas</b>
-          <div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">
-            ${fishCount > 0 ? fishLines.join('<br/>') : 'Belum ada ikan hasil pancingan.'}
-          </div>
-        </div>
-        <button class="btn btn-success btn-sm" ${fishCount === 0 ? 'disabled' : ''} onclick="sellAllFishAtMarket()">
-          Jual (+Rp ${fishTotal.toLocaleString('id-ID')})
-        </button>
-      </div>
-    </div>
-    <div class="app-card">
-      <b>🌱 Beli Bibit Sayur Segar</b>
-      <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary btn-sm" onclick="buySeedMarket('cabai')">🌶️ Cabai (Rp ${Math.round(CROPS_DB.cabai.seedCost * state.marketMod).toLocaleString('id-ID')})</button>
-        <button class="btn btn-primary btn-sm" onclick="buySeedMarket('bayam')">🥬 Bayam (Rp ${Math.round(CROPS_DB.bayam.seedCost * state.marketMod).toLocaleString('id-ID')})</button>
-        <button class="btn btn-primary btn-sm" onclick="buySeedMarket('tomat')">🍅 Tomat (Rp ${Math.round(CROPS_DB.tomat.seedCost * state.marketMod).toLocaleString('id-ID')})</button>
-      </div>
-    </div>
-  `;
-}
-
-function sellAllCropsAtMarket() {
-  let earned = 0;
-  for (const k of Object.keys(state.harvest)) {
-    if (state.harvest[k] > 0) {
-      earned += Math.round(state.harvest[k] * CROPS_DB[k].baseSell * state.marketMod);
-      state.harvest[k] = 0;
-    }
-  }
-  if (earned > 0) {
-    state.money += earned;
-    playTone(840, 0.14);
-    showToast(`Hasil kebun terjual di pasar: +Rp ${earned.toLocaleString('id-ID')}!`);
-    renderMarketStall();
-    updateHUD();
-  }
-}
-
-function sellAllFishAtMarket() {
-  let earned = 0;
-  for (const f of FISH_DB) {
-    const q = state.fishBag[f.id] || 0;
-    if (q > 0) {
-      earned += Math.round(q * f.baseSell * state.marketMod);
-      state.fishBag[f.id] = 0;
-    }
-  }
-  if (earned > 0) {
-    state.money += earned;
-    playTone(860, 0.14);
-    showToast(`Ikan pancingan terjual di pasar: +Rp ${earned.toLocaleString('id-ID')}!`);
-    renderMarketStall();
-    updateHUD();
-  }
-}
-
-function buySeedMarket(key) {
-  const cost = Math.round(CROPS_DB[key].seedCost * state.marketMod);
-  if (state.money < cost) {
-    showToast("Saldo kas tidak cukup!");
-    return;
-  }
-  state.money -= cost;
-  state.seeds[key] += 1;
-  playTone(640, 0.08);
-  showToast(`Membeli 1 bibit ${CROPS_DB[key].name} di pasar.`);
-  renderMarketStall();
-  updateHUD();
-}
-
-// --- NPC & HOUSE ACCESS (CLOSED AT 23:30) ---
-function talkToHerman() {
-  isPaused = true;
-  if (!state.talkedToday.herman) {
-    state.talkedToday.herman = true;
-    state.affinity.herman += 1;
-  }
-  const lv = state.affinity.herman;
-  document.getElementById('npcModalTitle').textContent = `👨🏽 Pak RT Herman (Keakraban Lv. ${lv})`;
-  document.getElementById('npcModalBody').innerHTML = `
-    <p style="line-height:1.6; color:#e2e8f0; margin-bottom:10px;">
-      "Halo ${state.name}! Rajin-rajinlah jual hasil panen ke Lapak Pasar Wulan Sari. ${lv >= 2 ? 'Karena kita sudah akrab, pintu rumah Bapak di belakang terbuka kalau mau mampir—asal jangan lewat pukul 23.30 malam ya!' : 'Sering-seringlah menyapa warga biar makin akrab!'}"
-    </p>
-    <div style="font-size:11.5px; color:#4ade80;">Status Pintu Rumah Pak RT: ${lv >= 2 ? 'Terbuka (06.00 – 23.29)' : 'Terkunci (Butuh Keakraban Lv. 2)'}</div>
-  `;
-  document.getElementById('npcModal').classList.add('active');
-  playTone(540, 0.08);
-}
-
-function tryEnterRtHouse() {
-  const hr = Math.floor(state.minutes / 60);
-  const min = Math.floor(state.minutes % 60);
-  const isClosedNight = (hr === 23 && min >= 30) || hr >= 24 || hr < 6;
-
-  if (isClosedNight) {
-    showToast("Sudah lewat pukul 23.30 malam! Rumah warga sudah tutup.");
-    playTone(240, 0.14);
-    return;
-  }
-  if (state.affinity.herman < 2) {
-    showToast("Pintu terkunci. Ajak bicara Pak RT Herman dulu hingga Lv. 2!");
-    playTone(280, 0.12);
-    return;
-  }
-  switchMap('rt_house', 340, 325);
-}
-
-// --- FISHING MINIGAME (NO BAIT, USES STAMINA) ---
-let fishingTimer = null;
-let fishCursorPos = 0;
-let fishCursorDir = 1;
-
-function startFishingMinigame() {
-  if (!consumeStamina(6)) return;
-  updateHUD();
-  isPaused = true;
-  fishCursorPos = 0;
-  fishCursorDir = 1;
-  document.getElementById('fishingModal').classList.add('active');
-  playTone(520, 0.1);
-
-  clearInterval(fishingTimer);
-  fishingTimer = setInterval(() => {
-    fishCursorPos += fishCursorDir * 3.2;
-    if (fishCursorPos >= 96) { fishCursorPos = 96; fishCursorDir = -1; }
-    if (fishCursorPos <= 0) { fishCursorPos = 0; fishCursorDir = 1; }
-    document.getElementById('fishCursor').style.left = `${fishCursorPos}%`;
-  }, 25);
-}
-
-function cancelFishing() {
-  clearInterval(fishingTimer);
-  closeModal('fishingModal');
-}
-
-function hookFishNow() {
-  clearInterval(fishingTimer);
-  closeModal('fishingModal');
-  state.minutes += 15;
-
-  if (fishCursorPos >= 36 && fishCursorPos <= 64) {
-    const caught = FISH_DB[Math.floor(Math.random() * FISH_DB.length)];
-    state.fishBag[caught.id] = (state.fishBag[caught.id] || 0) + 1;
-    playTone(820, 0.15);
-    showToast(`Dapat ${caught.icon} ${caught.name}! Jual di Lapak Pasar.`);
+  // Cek aturan sewa mulai Tanggal 5 bulan depan (Bulan 2)
+  if (state.year === 1 && state.month === 1) {
+    showToast(`🌅 Pagi Tgl ${state.day} Bulan 1 — Masih masa tenggang bebas sewa!`);
+  } else if (state.day === 5) {
+    state.rentDueActive = true;
+    showToast(`📅 Tgl 5 Bulan ${state.month}: Tagihan sewa bulanan Rp 250.000 telah terbit di RantauPay!`);
   } else {
-    playTone(260, 0.14);
-    showToast("Ikan lepas! Lempar kail lagi untuk mencoba.");
+    showToast(`🌅 Selamat pagi ${state.playerName}! Thn ${state.year} Bln ${state.month} Tgl ${state.day}.`);
   }
-  if (state.minutes >= 26 * 60) passOutAtNight();
   updateHUD();
 }
 
-// --- SMARTPHONE APPS ---
-function openPhone() {
-  isPaused = true;
-  document.getElementById('phoneModal').classList.add('active');
-  renderPhoneApp();
-  playTone(680, 0.06);
+// ==========================================
+// SMARTPHONE APPS (HP)
+// ==========================================
+function openPhoneModal() {
+  state.paused = true;
+  document.getElementById('modal-phone').classList.add('open');
 }
 
-function switchPhoneTab(tab) {
-  activePhoneTab = tab;
-  document.querySelectorAll('.phone-tab').forEach(t => {
-    t.classList.toggle('active', t.dataset.tab === tab);
-  });
-  renderPhoneApp();
-}
-
-function renderPhoneApp() {
-  if (!state) return;
-  document.getElementById('phoneHeaderInfo').textContent = `📱 RindangOS • ${formatTime(state.minutes)} • Rp ${state.money.toLocaleString('id-ID')}`;
-  const body = document.getElementById('phoneBody');
-
-  if (activePhoneTab === 'pay') {
-    body.innerHTML = `
-      <div class="app-card">
-        <div style="font-size:11px; color:#94a3b8;">Saldo Kas Anak Rantau</div>
-        <div style="font-size:22px; font-weight:800; color:#4ade80; margin:4px 0;">Rp ${state.money.toLocaleString('id-ID')}</div>
-        <div style="font-size:11.5px; color:#cbd5e1;">Jatuh tempo sewa berikutnya: <b>Tanggal 5</b> (Bisa dicicil bertahap).</div>
-      </div>
-      <div class="app-card">
-        <div class="app-row">
-          <div>
-            <b>Tagihan Sewa Kontrakan</b>
-            <div style="font-size:11.5px; color:#fbbf24;">Sisa Tagihan: Rp ${state.rentDue.toLocaleString('id-ID')}</div>
-            <div style="font-size:11px; color:${state.rentArrearsMonths >= 2 ? '#f87171' : '#94a3b8'};">Status Tunggakan: <b>${state.rentArrearsMonths} / 3 Bulan</b></div>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <button class="btn btn-primary btn-sm" onclick="payRent(50000)">Cicil Rp 50.000</button>
-            <button class="btn btn-success btn-sm" onclick="payRent(state.rentDue)">Lunasi Semua</button>
-          </div>
-        </div>
+function showPhoneTab(tab) {
+  const box = document.getElementById('phone-screen-content');
+  if (tab === 'pay') {
+    const statusSewa = (state.year === 1 && state.month === 1)
+      ? '<span style="color:#4ade80;">Masa Tenggang Gratis (Sewa pertama jatuh tempo Tgl 5 Bulan 2)</span>'
+      : '<span style="color:#facc15;">Aktif Setiap Tanggal 5 (Rp 250.000/bulan • Max tunggakan 3 bulan)</span>';
+    box.innerHTML = `
+      <strong>💳 RantauPay — Saldo & Sewa Kontrakan</strong><br/>
+      • Saldo Kas: <strong>Rp ${state.money.toLocaleString('id-ID')}</strong><br/>
+      • Status Sewa: ${statusSewa}<br/>
+      • Tunggakan: <strong>${state.rentArrears}/3 Bulan</strong>
+    `;
+  } else if (tab === 'agenda') {
+    box.innerHTML = `
+      <strong>📅 InfoCuaca & Kalender 4 Bulan × 30 Hari</strong><br/>
+      • Waktu Sekarang: <strong>Tahun ${state.year}, Bulan ${state.month}, Tanggal ${state.day}</strong><br/>
+      • Jadwal Sewa Awal: Mulai <strong>Tanggal 5 Bulan 2</strong> (Bulan 1 bebas sewa).<br/>
+      • Bulan 3: <strong>Event Ramadhan & Lebaran Ala Indonesia</strong> (Takjil & Sahur Keliling).
+    `;
+  } else if (tab === 'maps') {
+    box.innerHTML = `
+      <strong>🗺️ RindangMaps — Pindah Area Cepat (Tes)</strong><br/>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+        <button class="btn-sm btn-green" onclick="closeModal('modal-phone');switchArea('halaman',260,210)">🏠 Halaman Rumah</button>
+        <button class="btn-sm btn-green" onclick="closeModal('modal-phone');switchArea('gang',120,230)">🥬 Gang & Lapak Sayur</button>
+        <button class="btn-sm btn-green" onclick="closeModal('modal-phone');switchArea('river',340,110)">🎣 Dermaga Sungai</button>
       </div>
     `;
-  } else if (activePhoneTab === 'maps') {
-    body.innerHTML = `
-      <div class="app-card">
-        <b>🗺️ Peta Zona Kelurahan Rindang Jaya</b>
-        <div style="font-size:12px; color:#cbd5e1; line-height:1.6; margin-top:6px;">
-          • <b>Halaman Rumah:</b> Kebun 12 petak, Sumur Tua, &amp; Rumah Kontrakan. Gerbang kanan menuju <i>Pasar &amp; Gang Asri</i>.<br/>
-          • <b>Pasar &amp; Gang Asri:</b> Lapak Pasar Wulan Sari (tempat jual hasil kebun &amp; ikan), Pak RT Herman, &amp; Rumah Warga (tutup pukul <b>23.30</b>).<br/>
-          • <b>Dermaga Sungai:</b> Akses lewat jalan selatan dari Pasar &amp; Gang Asri. Spot memancing tanpa umpan.
-        </div>
-      </div>
-    `;
-  } else if (activePhoneTab === 'weather') {
-    const modClass = state.marketMod > 1 ? 'tag-up' : (state.marketMod < 1 ? 'tag-down' : 'tag-norm');
-    body.innerHTML = `
-      <div class="app-card">
-        <b>Prakiraan Cuaca Hari Ini (Tgl ${state.day})</b>
-        <div style="font-size:16px; margin-top:4px;">${state.weather.label}</div>
-        <div style="font-size:11.5px; color:#94a3b8; margin-top:4px;">
-          ${state.weather.rain ? "Hujan menyiram kebun secara otomatis hari ini!" : "Cuaca kering — siram tanaman dengan air sumur."}
-        </div>
-      </div>
-      <div class="app-card">
-        <b>Fluktuasi Harga Pasar Mingguan (Reset Tiap Senin)</b>
-        <div class="${modClass}" style="font-size:14px; margin:4px 0;">${state.marketLabel}</div>
-        <div style="font-size:11.5px; color:#cbd5e1;">
-          Bawa hasil panen &amp; ikan ke <b>Lapak Pasar Rindang</b> untuk menjualnya langsung.
-        </div>
-      </div>
-    `;
-  } else if (activePhoneTab === 'go') {
-    const isStorm = state.weather.id === 'badai';
-    body.innerHTML = `
-      <div class="app-card app-row">
-        <div>
-          <b>🛵 Kerja Shift Harian Kota</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Memakan waktu 4 jam &amp; 35 Stamina. Gaji Rp 95.000.</div>
-        </div>
-        <button class="btn btn-primary btn-sm" ${state.workedToday ? 'disabled' : ''} onclick="doDailyShift()">
-          ${state.workedToday ? 'Selesai Hari Ini' : 'Ambil Shift'}
-        </button>
-      </div>
-      <div class="app-card app-row" style="border-color:${isStorm ? '#f59e0b' : '#334155'};">
-        <div>
-          <b>⚡ Jastip Kilat Simpang Macet</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Muncul saat Hujan Badai (+Rp 140.000, -30 Stamina, +2 Jam).</div>
-        </div>
-        <button class="btn btn-success btn-sm" ${!isStorm ? 'disabled' : ''} onclick="doJastipKilat()">
-          ${isStorm ? 'Ambil Jastip!' : 'Menunggu Macet'}
-        </button>
-      </div>
-    `;
-  } else if (activePhoneTab === 'mart') {
-    body.innerHTML = `
-      <div class="app-card app-row">
-        <div>
-          <b>🍛 Nasi Bungkus &amp; Es Teh Warung Bu Siti</b>
-          <div style="font-size:11.5px; color:#94a3b8;">Pesan antar cepat pulihkan +45 Stamina (Rp 18.000).</div>
-        </div>
-        <button class="btn btn-success btn-sm" onclick="buyFood()">Pesan &amp; Makan</button>
-      </div>
-      <div class="app-card">
-        <div style="font-size:11.5px; color:#cbd5e1;">
-          💡 Untuk membeli bibit sayur dan menjual hasil kebun/ikan, kunjungi <b>Lapak Pasar Rindang</b> di area Pasar &amp; Gang Asri!
-        </div>
-      </div>
+  } else if (tab === 'mart') {
+    box.innerHTML = `
+      <strong>🏪 RantauMart & Keanggotaan VIP</strong><br/>
+      • Status Akun: <strong>${state.vip ? '👑 VIP Aktif (Klaim X2 Tanpa Iklan)' : 'Reguler (Free-to-Play)'}</strong><br/>
+      <button class="btn-sm btn-gold" style="margin-top:8px;" onclick="state.vip=!state.vip;showPhoneTab('mart');updateHUD();">
+        ${state.vip ? 'Matikan Simulasi VIP' : '👑 Aktifkan Simulasi VIP (Gratis Tes)'}
+      </button>
     `;
   }
 }
 
-function payRent(amount) {
-  if (state.rentDue <= 0) { showToast("Tagihan sewa sudah lunas!"); return; }
-  const payAmt = Math.min(amount, state.rentDue);
-  if (state.money < payAmt) { showToast("Saldo kas tidak mencukupi!"); return; }
-  state.money -= payAmt;
-  state.rentDue -= payAmt;
-  if (state.rentDue === 0) state.rentArrearsMonths = 0;
-  playTone(720, 0.1);
-  showToast(`Berhasil membayar sewa Rp ${payAmt.toLocaleString('id-ID')}!`);
-  renderPhoneApp();
-  updateHUD();
-}
-
-function doDailyShift() {
-  if (state.workedToday) return;
-  if (state.stamina < 35) { showToast("Stamina tidak cukup (butuh 35)!"); return; }
-  state.stamina -= 35;
-  state.minutes += 240;
-  state.money += 95000;
-  state.workedToday = true;
-  playTone(780, 0.12);
-  showToast("Shift kerja selesai! Gaji +Rp 95.000.");
-  if (state.minutes >= 26 * 60) { passOutAtNight(); return; }
-  renderPhoneApp();
-  updateHUD();
-}
-
-function doJastipKilat() {
-  if (state.stamina < 30) { showToast("Stamina tidak cukup!"); return; }
-  state.stamina -= 30;
-  state.minutes += 120;
-  state.money += 140000;
-  playTone(860, 0.14);
-  showToast("Jastip Kilat berhasil menembus macet! +Rp 140.000.");
-  if (state.minutes >= 26 * 60) { passOutAtNight(); return; }
-  renderPhoneApp();
-  updateHUD();
-}
-
-function buyFood() {
-  if (state.money < 18000) { showToast("Uang tidak cukup!"); return; }
-  state.money -= 18000;
-  state.stamina = Math.min(state.maxStamina, state.stamina + 45);
-  playTone(700, 0.1);
-  showToast("Makan siang selesai! +45 Stamina.");
-  renderPhoneApp();
-  updateHUD();
-}
-
-// --- HUD & TOAST ---
-function formatTime(totalMins) {
-  const h = Math.floor(totalMins / 60) % 24;
-  const m = Math.floor(totalMins % 60);
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-}
-
-function getDayName(day) {
-  return ["Ming", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"][day % 7];
-}
-
+// ==========================================
+// HUD & GAME LOOP
+// ==========================================
 function updateHUD() {
-  if (!state) return;
-  document.getElementById('hudLocation').textContent = MAP_NAMES[state.currentMap] || "📍 Kelurahan";
-  document.getElementById('hudDate').textContent = `Thn ${state.year} • Bln ${state.month} • Tgl ${state.day} (${getDayName(state.day)})`;
-  document.getElementById('hudTime').textContent = `⏰ ${formatTime(state.minutes)}`;
-  document.getElementById('hudWeather').textContent = state.weather.label;
-  document.getElementById('hudMoney').textContent = `💰 Rp ${state.money.toLocaleString('id-ID')}`;
-  document.getElementById('staminaFill').style.width = `${(state.stamina / state.maxStamina) * 100}%`;
-  document.getElementById('staminaText').textContent = Math.round(state.stamina);
-  document.getElementById('hudWater').textContent = `💧 Air: ${state.water}/${state.maxWater}`;
-  document.getElementById('cntCabai').textContent = state.seeds.cabai;
-  document.getElementById('cntBayam').textContent = state.seeds.bayam;
-  document.getElementById('cntTomat').textContent = state.seeds.tomat;
-
-  document.getElementById('seedSelector').style.display = state.currentMap === 'yard' ? 'flex' : 'none';
-
-  const target = getNearbyTarget();
-  document.getElementById('actionBtn').textContent = target ? target.label : "Aksi";
+  document.getElementById('hud-date').textContent = `Thn ${state.year} • Bln ${state.month} • Tgl ${state.day}`;
+  const hh = String(state.hour).padStart(2, '0');
+  const mm = String(state.minute).padStart(2, '0');
+  document.getElementById('hud-clock').textContent = `${hh}:${mm}`;
+  document.getElementById('hud-weather').textContent = state.weather;
+  document.getElementById('hud-money').textContent = `Rp ${state.money.toLocaleString('id-ID')}`;
+  document.getElementById('hud-stamina').textContent = `${state.stamina}%`;
+  document.getElementById('stamina-fill').style.width = `${state.stamina}%`;
+  document.getElementById('hud-area').textContent = AREAS[state.area].name;
+  document.getElementById('hud-bag-count').textContent = `${state.bag.length}/${state.bagCapacity}`;
 }
 
 let toastTimer = null;
 function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  const el = document.getElementById('toast-msg');
+  el.textContent = msg;
+  el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
 }
 
-// --- JOYSTICK & KEYBOARD CONTROLS ---
-const joy = { active: false, dx: 0, dy: 0 };
-const joyZone = document.getElementById('joystickZone');
-const joyKnob = document.getElementById('joystickKnob');
-
-function handleJoyMove(clientX, clientY) {
-  const rect = joyZone.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  let vx = clientX - cx;
-  let vy = clientY - cy;
-  const maxR = 38;
-  const len = Math.hypot(vx, vy);
-  if (len > maxR) { vx = (vx / len) * maxR; vy = (vy / len) * maxR; }
-  joyKnob.style.transform = `translate(${vx}px, ${vy}px)`;
-  joy.dx = vx / maxR;
-  joy.dy = vy / maxR;
-}
-
-joyZone.addEventListener('touchstart', e => {
-  e.preventDefault();
-  joy.active = true;
-  handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
-}, { passive: false });
-
-joyZone.addEventListener('touchmove', e => {
-  e.preventDefault();
-  if (joy.active) handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
-}, { passive: false });
-
-joyZone.addEventListener('touchend', () => {
-  joy.active = false;
-  joy.dx = 0;
-  joy.dy = 0;
-  joyKnob.style.transform = 'translate(0px, 0px)';
-});
-
-const keys = {};
-window.addEventListener('keydown', e => {
-  keys[e.key.toLowerCase()] = true;
-  if (e.key === ' ' || e.key === 'Enter') triggerContextAction();
-});
-window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-
-// --- RENDER LOOP ---
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-
-function resizeCanvas() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resizeCanvas);
-resizeCanvas();
-
-let lastTime = performance.now();
-let timeAccumulator = 0;
-
-function gameLoop(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
-  lastTime = now;
-
-  if (state && !isPaused) {
-    timeAccumulator += dt;
-    if (timeAccumulator >= 1.0) {
-      const addMins = Math.floor(timeAccumulator);
-      timeAccumulator -= addMins;
-      state.minutes += addMins;
-
-      // Auto-kick from villager house at 23:30
-      if (state.currentMap === 'rt_house') {
-        const hr = Math.floor(state.minutes / 60);
-        const min = Math.floor(state.minutes % 60);
-        if ((hr === 23 && min >= 30) || hr >= 24) {
-          showToast("Sudah pukul 23.30 malam! Pak RT memintamu pulang beristirahat.");
-          switchMap('market', 515, 185);
-        }
-      }
-
-      if (state.minutes >= 26 * 60) passOutAtNight();
-      updateHUD();
+// Clock tick: 1 jam in-game = 1 menit nyata (1 menit in-game = 1 detik nyata)
+setInterval(() => {
+  if (!state.started || state.paused) return;
+  state.minute += 1;
+  if (state.minute >= 60) {
+    state.minute = 0;
+    state.hour += 1;
+    if (state.hour >= 26) { // 02:00 pagi pingsan
+      showToast('😵 Pukul 02:00 dini hari! Kamu pingsan & dibawa ke Klinik Dokter (-Rp 25.000).');
+      state.money = Math.max(0, state.money - 25000);
+      advanceNextDay();
+      return;
     }
+  }
+  updateHUD();
+}, 1000);
 
+function gameLoop() {
+  if (state.started && !state.paused) {
     let mx = joy.dx;
     let my = joy.dy;
     if (keys['w'] || keys['arrowup']) my -= 1;
     if (keys['s'] || keys['arrowdown']) my += 1;
     if (keys['a'] || keys['arrowleft']) mx -= 1;
     if (keys['d'] || keys['arrowright']) mx += 1;
-    const mLen = Math.hypot(mx, my);
-    if (mLen > 1) { mx /= mLen; my /= mLen; }
+    const len = Math.hypot(mx, my);
+    if (len > 1) { mx /= len; my /= len; }
 
-    state.player.x = Math.max(60, Math.min(620, state.player.x + mx * state.player.speed * dt));
-    state.player.y = Math.max(95, Math.min(405, state.player.y + my * state.player.speed * dt));
-    updateHUD();
+    state.player.x = Math.max(30, Math.min(610, state.player.x + mx * state.player.speed));
+    state.player.y = Math.max(30, Math.min(350, state.player.y + my * state.player.speed));
+
+    const near = findNearestInteractable();
+    document.getElementById('context-hint').textContent = near ? near.label : 'Gerakkan joystick untuk menjelajah';
+    document.getElementById('btn-action-sub').textContent = near ? 'Tekan!' : 'Periksa';
   }
 
-  drawWorld();
-  requestAnimationFrame(gameLoop);
-}
+  // Render World Scaled Responsively to Any Landscape Screen
+  const areaData = AREAS[state.area];
+  ctx.fillStyle = areaData.bg;
+  ctx.fillRect(0, 0, viewW, viewH);
 
-function drawPortalSign(x, y, text) {
-  ctx.fillStyle = "rgba(245, 158, 11, 0.9)";
-  ctx.beginPath();
-  ctx.roundRect(x - 58, y - 14, 116, 28, 8);
-  ctx.fill();
-  ctx.strokeStyle = "#fef3c7";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.fillStyle = "#0f172a";
-  ctx.font = "bold 10.5px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(text, x, y + 4);
-  ctx.textAlign = "left";
-}
-
-function drawWorld() {
-  const w = canvas.width;
-  const h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-
-  const map = state ? state.currentMap : "yard";
-  ctx.fillStyle = map === "rt_house" ? "#1e293b" : "#166534";
-  ctx.fillRect(0, 0, w, h);
-
+  const scaleX = viewW / 640;
+  const scaleY = viewH / 380;
   ctx.save();
-  const scale = Math.min(w / 680, h / 440);
-  const offsetX = (w - 680 * scale) / 2;
-  const offsetY = (h - 440 * scale) / 2;
-  ctx.translate(offsetX, offsetY);
-  ctx.scale(scale, scale);
+  ctx.scale(scaleX, scaleY);
 
-  if (map === "yard") {
-    // Yard ground & fence
-    ctx.fillStyle = "#15803d";
-    ctx.fillRect(45, 70, 590, 355);
-    ctx.strokeStyle = "#78350f";
-    ctx.lineWidth = 6;
-    ctx.strokeRect(45, 70, 590, 355);
+  // Grid tanah
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  for (let gx = 0; gx < 640; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 380); ctx.stroke(); }
+  for (let gy = 0; gy < 380; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(640, gy); ctx.stroke(); }
 
-    // Dirt path leading right to exit gate
-    ctx.fillStyle = "#a16207";
-    ctx.fillRect(120, 185, 515, 42);
-
-    // Kontrakan House
-    ctx.fillStyle = "#fef3c7";
-    ctx.fillRect(75, 82, 145, 95);
-    ctx.fillStyle = "#b45309";
-    ctx.beginPath();
-    ctx.moveTo(65, 85); ctx.lineTo(147, 42); ctx.lineTo(230, 85); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#451a03";
-    ctx.fillRect(132, 132, 28, 45);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 11px sans-serif";
-    ctx.fillText("Kontrakan", 118, 115);
-
-    // Sumur Tua
-    ctx.fillStyle = "#475569";
-    ctx.beginPath(); ctx.arc(115, 360, 24, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#0284c7";
-    ctx.beginPath(); ctx.arc(115, 360, 16, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillText("Sumur", 98, 396);
-
-    // Exit Gate Sign to Market (East)
-    drawPortalSign(575, 206, "Pasar & Warga ➡️");
-
-    // Garden Plots
-    if (state) {
-      for (const p of state.plots) {
-        ctx.fillStyle = p.tilled ? (p.watered ? "#422006" : "#713f12") : "#14532d";
-        ctx.fillRect(p.x, p.y, 48, 48);
-        ctx.strokeStyle = "rgba(255,255,255,0.2)";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(p.x, p.y, 48, 48);
-        if (p.crop) {
-          const info = CROPS_DB[p.crop];
-          const ready = p.growth >= info.days;
-          ctx.font = ready ? "24px sans-serif" : "16px sans-serif";
-          ctx.fillText(ready ? info.icon : "🌱", p.x + 12, p.y + 32);
-        }
-      }
+  // Petak Kebun di Halaman
+  if (state.area === 'halaman') {
+    for (const p of state.plots) {
+      ctx.fillStyle = '#5c3a21';
+      ctx.fillRect(p.x - 20, p.y - 20, 40, 40);
+      ctx.strokeStyle = '#a16207';
+      ctx.strokeRect(p.x - 20, p.y - 20, 40, 40);
+      ctx.font = '20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.icon, p.x, p.y + 7);
     }
-  } else if (map === "market") {
-    // Market & Gang Asri Ground
-    ctx.fillStyle = "#15803d";
-    ctx.fillRect(45, 70, 590, 355);
-    // Main Road & South Path to River
-    ctx.fillStyle = "#475569";
-    ctx.fillRect(45, 190, 590, 56);
-    ctx.fillRect(310, 240, 60, 185);
+  }
 
-    // Lapak Pasar Wulan Sari
-    ctx.fillStyle = "#dc2626";
-    ctx.fillRect(145, 92, 135, 72);
-    ctx.fillStyle = "#fef3c7";
-    ctx.fillRect(150, 148, 125, 22);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 11px sans-serif";
-    ctx.fillText("🏪 Lapak Pasar", 172, 122);
-
-    // Wulan Sari NPC
-    ctx.fillStyle = "#ec4899";
-    ctx.beginPath(); ctx.arc(210, 175, 12, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#fde68a";
-    ctx.beginPath(); ctx.arc(210, 165, 8, 0, Math.PI * 2); ctx.fill();
-
-    // Pak RT Herman House
-    ctx.fillStyle = "#e0f2fe";
-    ctx.fillRect(455, 82, 130, 82);
-    ctx.fillStyle = "#0369a1";
-    ctx.beginPath();
-    ctx.moveTo(445, 85); ctx.lineTo(520, 46); ctx.lineTo(595, 85); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#1e293b";
-    ctx.fillRect(504, 124, 24, 40);
-    ctx.fillStyle = "#fff";
-    ctx.fillText("Rumah Pak RT", 482, 110);
-
-    // Pak RT Herman NPC
-    ctx.fillStyle = "#0284c7";
-    ctx.beginPath(); ctx.arc(445, 225, 13, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#fde68a";
-    ctx.beginPath(); ctx.arc(445, 214, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.fillText("Pak RT", 427, 200);
-
-    // Portals
-    drawPortalSign(105, 218, "⬅️ Rumah");
-    drawPortalSign(340, 395, "⬇️ Dermaga Sungai");
-  } else if (map === "rt_house") {
-    // Interior of Pak RT House
-    ctx.fillStyle = "#78350f";
-    ctx.fillRect(140, 95, 400, 300);
-    ctx.fillStyle = "#b45309";
-    ctx.fillRect(155, 110, 370, 270);
-
-    // Arsip Desk
-    ctx.fillStyle = "#451a03";
-    ctx.fillRect(285, 155, 110, 45);
-    ctx.fillStyle = "#fef3c7";
-    ctx.font = "bold 11px sans-serif";
-    ctx.fillText("📜 Meja Arsip RT", 295, 145);
-
-    drawPortalSign(340, 365, "🚪 Keluar Rumah");
-  } else if (map === "river") {
-    // Riverbank & Water
-    ctx.fillStyle = "#15803d";
-    ctx.fillRect(45, 70, 590, 210);
-    ctx.fillStyle = "#0284c7";
-    ctx.fillRect(45, 280, 590, 145);
-
-    // Wooden Pier
-    ctx.fillStyle = "#92400e";
-    ctx.fillRect(312, 220, 56, 115);
-    ctx.strokeStyle = "#fef3c7";
+  // Objek Interaktif Area
+  for (const obj of areaData.objects) {
+    ctx.fillStyle = obj.color;
+    ctx.fillRect(obj.x, obj.y, obj.w, obj.h);
+    ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(312, 220, 56, 115);
-
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 11px sans-serif";
-    ctx.fillText("🎣 Ujung Dermaga (Mancing)", 272, 352);
-
-    drawPortalSign(340, 102, "⬆️ Ke Pasar & Warga");
+    ctx.strokeRect(obj.x, obj.y, obj.w, obj.h);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(obj.label.split(' ')[0], obj.x + obj.w / 2, obj.y + obj.h / 2 + 4);
   }
 
-  // Draw Player
-  if (state) {
-    const px = state.player.x;
-    const py = state.player.y;
-    ctx.fillStyle = "rgba(0,0,0,0.3)";
-    ctx.beginPath(); ctx.ellipse(px, py + 14, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = state.gender === "Cowok" ? "#3b82f6" : "#ec4899";
-    ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#fde68a";
-    ctx.beginPath(); ctx.arc(px, py - 12, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 10px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(state.name, px, py - 25);
-    ctx.textAlign = "left";
-  }
+  // Karakter Pemain
+  ctx.beginPath();
+  ctx.arc(state.player.x, state.player.y, 14, 0, Math.PI * 2);
+  ctx.fillStyle = state.gender === 'Cowok' ? '#38bdf8' : '#f472b6';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#ffffff';
+  ctx.stroke();
+
+  ctx.fillStyle = '#fef08a';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(state.playerName, state.player.x, state.player.y - 20);
 
   ctx.restore();
-
-  // Day/Night & Rain Overlay
-  if (state && map !== "rt_house") {
-    const hr = state.minutes / 60;
-    if (hr >= 18 || hr < 6) {
-      ctx.fillStyle = hr >= 22 || hr < 5 ? "rgba(2, 6, 23, 0.52)" : "rgba(15, 23, 42, 0.28)";
-      ctx.fillRect(0, 0, w, h);
-    }
-    if (weatherFxEnabled && state.weather.rain) {
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.45)";
-      ctx.lineWidth = 1.5;
-      const t = performance.now() * 0.4;
-      for (let i = 0; i < 45; i++) {
-        const rx = (i * 97 + t) % w;
-        const ry = (i * 53 + t * 2) % h;
-        ctx.beginPath();
-        ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - 4, ry + 12);
-        ctx.stroke();
-      }
-    }
-  }
+  requestAnimationFrame(gameLoop);
 }
-
 requestAnimationFrame(gameLoop);
 </script>
 </body>
